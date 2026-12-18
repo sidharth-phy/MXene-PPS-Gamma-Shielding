@@ -1,0 +1,9 @@
+# Smoke test for the added-energy campaign, not a production run.
+# Ti3C2O2_30Wt, 2 mm, 80.9979 keV (Ba-133, LNHB/DDEP), 10^6 histories.
+# Same command order as the production drivers: material and thickness
+# before /run/initialize, energy after it.
+/shielding/setMaterial Ti3C2O2_30Wt
+/shielding/setThickness 2 mm
+/run/initialize
+/gun/energy 80.9979 keV
+/run/beamOn 1000000

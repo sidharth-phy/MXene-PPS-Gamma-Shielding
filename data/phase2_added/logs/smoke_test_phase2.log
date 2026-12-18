@@ -1,0 +1,17 @@
+Photopeak windows (FWHM = 2.06 x sqrt(E), +/-2 sigma, edges truncated to whole bins):
+     80.9979 keV  ->  bins 65 to 96
+   122.06065 keV  ->  bins 102 to 141
+     241.997 keV  ->  bins 214 to 269
+     834.848 keV  ->  bins 784 to 885
+
+Running Ti3C2O2_30Wt, 2 mm, 80.9979 keV, 1,000,000 histories ...
+run_geant4 returned True (False means a guard or Geant4 failed)
+Target lines: ['[DetectorConstruction] Target → Ti3C2O2_30Wt  ρ=1.7432 g/cm³  t=2 mm']
+Worker-thread lines (G4WT): 0
+Multi-threaded banner present: False
+Task run manager present: False
+  Total histories:     1000000
+  Total NaI hits:      906582
+  Detection efficiency: 90.6582 %
+Photopeak counts in bins 65 to 96: 814,068
+Wall clock: 18.9 s

@@ -7,6 +7,9 @@ temp.mac
 temp_p2.mac
 spectra/
 !data/phase2/spectra/
+!data/phase2_added/spectra/
+figures_out/
+tables_out/
 *.root
 .DS_Store
 Figure*.png

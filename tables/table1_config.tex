@@ -1,0 +1,28 @@
+\begin{table*}[t]
+\centering
+\caption{Configuration of the two simulation phases and the campaign totals. The ten photon energies, as simulated, are the gamma-ray lines of Am-241 (59.5 keV), Ba-133 (80.9979 and 356 keV), Co-57 (122.06065 keV), Pb-214 in the Ra-226 decay chain (241.997 keV), Cs-137 (662 keV), Mn-54 (834.848 keV) and Co-60 (1173 and 1332 keV), and the 511 keV annihilation photons of Na-22. Rows identical in both phases (Geant4 11.3.2, FTFP\_BERT with G4EmLivermorePhysics, five thicknesses, $10^{7}$ histories per run) are given in Section~2 and are not repeated here. APD, absolute percentage deviation (Eq.~\ref{eq:apd}). Deviations in the last two rows are taken over the 31 formulations of the design matrix at all ten energies (310 material--energy cases); the Phase 2 values are shortfalls of the Phase 2 coefficient below its Phase 1 counterpart.}
+\label{tab:config}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.4\textwidth}@{}}
+\toprule
+Parameter & Phase 1 (narrow beam) & Phase 2 (laboratory replica)\\
+\midrule
+World medium & Vacuum & Air (source to crystal face 15.05 cm)\\
+Beam type & Zero-divergence pencil beam & Zero-divergence pencil beam down a 3 mm bore (no primary intercepted)\\
+Detector & Perfect transmission counter & 3$''$\,$\times$\,3$''$ NaI(Tl), 0.5 mm Al window\\
+Energy broadening & None & FWHM = $2.06\sqrt{E}$, with $E$ and FWHM in keV\\
+Photopeak window & Not applicable & $\pm2\sigma$ (95.45 \% of area)\\
+Fluorescence suppression & Not needed (vacuum) & Graded-$Z$ castle modelled; secondaries killed in all lead volumes\\
+Materials & 35 (design matrix, calibration references and controls) & 33 (design matrix and calibration references)\\
+Production runs & 1,550 (31 formulations) & 1,550 (31 formulations)\\
+Calibration runs & 100 (G4\_Pb, G4\_W) & 100 (G4\_Pb, G4\_W)\\
+Control runs & 100 & Not applicable\\
+Reference (air-disc) runs & Not applicable & 10\\
+Total runs per phase & 1,750 & 1,660\\
+Grand total & \multicolumn{2}{l}{3,410}\\
+Acceptance criterion & APD $<$ 5 \% against NIST/XCOM & None set in advance; compared with Phase 1\\
+Mean deviation achieved & 0.260 \% against NIST/XCOM & 1.20 \% below Phase 1\\
+Maximum deviation & 2.419 \% (Pb/PPS, 30 \wt, 80.9979 keV) & 2.68 \% (Pb/PPS, 15 \wt, 834.848 keV)\\
+\bottomrule
+\end{tabular}
+\end{table*}

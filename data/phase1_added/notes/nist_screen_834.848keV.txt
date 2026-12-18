@@ -1,0 +1,30 @@
+Independent NIST screen at 834.848 keV (Mn-54), written before the
+calibration and control runs, so those two predictions are blind.
+
+Method: NIST XCOM/XAAMDI elemental mu/rho (with coherent scattering) at
+0.8 and 1.0 MeV for H, C, O, S, Ti, Ba, W, Pb, Bi, log-log interpolated
+to 834.848 keV, mixed by the mass fractions and densities in the v1.5.0
+phase1-narrow-beam/src/DetectorConstruction.cc. The same method applied at
+662 keV (0.6 to 0.8 MeV) reproduces the original Phase1_Master_Dataset to
+within 0.39 per cent for all 31 formulations and 0.08 per cent for TiC and
+TiO2.
+
+NIST elemental mu/rho used (cm2/g), at 0.6 / 0.8 / 1.0 MeV
+  H   0.1599  0.1405  0.1263
+  C   0.08058 0.07076 0.06361
+  O   0.08070 0.07087 0.06372
+  S   0.08102 0.07098 0.06373
+  Ti  0.07529 0.06572 0.05891
+  Ba  0.08410 0.06744 0.05803
+  W   0.1093  0.08066 0.06618
+  Pb  0.1248  0.08870 0.07102
+  Bi  0.1277  0.09036 0.07214
+
+Phase 1 result (Phase1_Mn54_Dataset.txt): all 31 formulations within
+-0.15 to -0.31 per cent of the NIST prediction.
+
+Predictions for runs not yet done (cm-1)
+  TiC_30Wt   0.1208
+  TiO2_30Wt  0.1192
+  G4_Pb      0.9649  (density 11.35 g/cm3)
+  G4_W       1.4990  (density 19.30 g/cm3)

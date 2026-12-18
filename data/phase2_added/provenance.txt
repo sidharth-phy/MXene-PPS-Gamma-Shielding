@@ -1,0 +1,63 @@
+Phase 2 (NaI(Tl) photopeak geometry), added energies: provenance
+Written 16 Dec 2026.
+
+Energies (unrounded, as run)
+80.9979 keV (Ba-133), 122.06065 keV (Co-57), 241.997 keV (Pb-214, Ra-226 chain), 834.848 keV (Mn-54)
+
+Source and build
+Repository: MXene-PPS-Gamma-Shielding, folder phase2-digital-twin
+Tag v1.5.0, commit 98b8b273e8099cfba9b63df4277ba586884e448f (detached checkout; nothing committed, pushed or tagged)
+Build directory: ~/Phase2_Part2/build
+Run manager: G4RunManagerType::SerialOnly (line 46 of the main program)
+Geant4 11.3.2, G4EMLOW 8.6.1, FTFP_BERT with G4EmLivermorePhysics
+No C++ changed. Geometry, materials, physics list, cuts, thicknesses (2, 4, 6, 8, 10 mm), 10^7 histories per run, 1 keV bins 0 to 1499 keV and FWHM = 2.06*sqrt(E) unchanged.
+The 13 [LAB] geometry constants are design values. No physical apparatus exists; the work is fully simulated.
+
+Driver
+codes/run_phase2_added_energies.py md5 d9ad910a9a9267683da2fd84a9414d3c
+The copy in build/ that was executed has the same md5.
+Changes from v1.5.0 run_phase2.py: ENERGIES_KEV, OUTPUT_DIR = spectra_added, RESULTS_FILE = Phase2_AddedEnergies_Dataset.txt, refuse-if-exists check, material guards on stdout+stderr and on the resolved target name.
+The dataset header line "Phase 2: ShieldingExactTwin" is a fixed string inherited from the v1.5.0 driver; the run used the v1.5.0 build above.
+
+Smoke test (before the campaign)
+codes/smoke_phase2.py md5 b07a70c77aa926ca92f227f022daf816, 10^6 histories, Ti3C2O2_30Wt 2 mm 80.9979 keV
+Target resolved as Ti3C2O2_30Wt, density 1.7432 g/cm3; 0 G4WT lines; no multithreaded banner; 906,582 NaI hits, photopeak 814,068; 18.9 s
+
+Command
+cd ~/Phase2_Part2/build && source ~/geant4-install/bin/geant4.sh && systemd-inhibit --what=sleep:idle --why="Geant4 Phase 2 added energies" bash -c '{ time python3 -u run_phase2_added_energies.py ; } 2>&1' | tee ~/Phase2_Part2/codes/run_phase2_added_energies.log
+real 2411m2.671s, user 2409m38.879s, sys 1m13.793s (about 40.2 h, CPU-bound, no stall)
+
+Photopeak windows (whole 1 keV bins, int() truncation)
+80.9979 keV: 65 to 96 keV, sigma 7.9 keV
+122.06065 keV: 102 to 141 keV, sigma 9.7 keV
+241.997 keV: 214 to 269 keV, sigma 13.6 keV
+834.848 keV: 784 to 885 keV, sigma 25.3 keV
+Gaussian area inside these windows: 0.9579, 0.9615, 0.9604, 0.9564. Not exactly 0.9545, because whole-bin truncation makes the window asymmetric about E0.
+
+Air-disc baselines (I0, 2 mm G4_AIR disc, one run per energy)
+80.9979 keV: 8,826,325
+122.06065 keV: 9,203,626
+241.997 keV: 9,158,583
+834.848 keV: 4,928,605
+
+Outputs
+Phase2_AddedEnergies_Dataset.txt md5 c0bb70762b770c392f8ceae0e1d93525, 667 lines (7 header + 660 sample rows; the 4 baselines appear in the I0 column)
+spectra_added/: 664 CSV files (4 baselines + 660 samples), 8.5 MB
+Run log: codes/run_phase2_added_energies.log
+
+Integrity checks (log and dataset)
+Runs numbered 1 to 664 with no gaps or repeats.
+33 materials x 5 thicknesses at each of the 4 energies; 132 series.
+All 660 dataset rows match the log counts exactly; every I/I0 equals I/I0 recomputed.
+Intensity falls with thickness in every series (zeros stay zero).
+No zero rows in the 31 composites; lowest composite count 99,060 (W_30Wt, 80.9979 keV, 10 mm).
+14 zero rows, all calibration materials:
+  G4_Pb 80.9979 keV: 52,073 / 294 / 2 / 0 / 0
+  G4_W 80.9979 keV: 0 / 0 / 0 / 0 / 0
+  G4_Pb 122.06065 keV: 4,552 / 1 / 0 / 0 / 0
+  G4_W 122.06065 keV: 321 / 0 / 0 / 0 / 0
+TiC and TiO2 controls are not defined in Phase 2, by design.
+
+Coefficient extraction
+Starved-series rule: five-point equal-weight mean if every thickness is non-zero; otherwise the 2 mm slab alone with its count quoted; no value if the 2 mm count is zero.
+Coefficients and Phase 1 comparison: data/Phase2_AddedEnergies_Coefficients_vs_Phase1.csv (md5 30ee97ccd65744321b882bc78bb1397e)

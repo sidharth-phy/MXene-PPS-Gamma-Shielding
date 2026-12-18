@@ -1,0 +1,224 @@
+Provenance: Phase 1 at three added photon energies
+==================================================
+
+Date of runs: 14 December 2026 (Asia/Calcutta, UTC+05:30)
+Machine: ASUS VivoBook M3400QA, Ubuntu side of a dual boot
+Operator: commands typed and run by Sidharth; files written by Claude
+
+Added energies (LNHB/DDEP evaluated decay data, section 5.2, not rounded)
+  80.9979 keV    Ba-133
+  122.06065 keV  Co-57
+  241.997 keV    Pb-214 in the Ra-226 chain
+
+Source
+  Repository: https://github.com/sidharth-phy/MXene-PPS-Gamma-Shielding.git
+  Local clone: ~/MXene-PPS-Gamma-Shielding
+  Checked out: tag v1.5.0, detached HEAD
+  Commit: 98b8b273e8099cfba9b63df4277ba586884e448f
+          "Figures for the 15-figure manuscript; fix XCOM block parsing"
+  Nothing was committed, pushed or tagged. The clone holds one untracked
+  file, repo-v1.5.0-verified.zip, which was left alone.
+  Notes: the local v1.4.0 tag in this clone points to 892076c while the
+  remote v1.4.0 points to 60bf3c0, so the remote tag was recreated after
+  the clone was made. The remote default branch HEAD on 14 December was
+  f9891061e4e8b2b23ad7dc09bf56e99ac7fb8d02, which is later than v1.5.0.
+  The build used v1.5.0, the release cited in the manuscript.
+
+Checks on the source before building
+  phase1-narrow-beam/shielding.cc line 44:
+    G4RunManagerFactory::CreateRunManager(G4RunManagerType::SerialOnly)
+  SteppingAction.cc: initialEnergy - 0.1 * keV (line 34),
+    momentum.z() > 0.999999 (line 37)
+  DetectorConstruction.cc: target radius 2.5*cm, detector half-thickness
+    0.1*mm placed at 5.0*cm, DeclareMethodWithUnit("setThickness", "mm"),
+    G4cerr "WARNING: Material ... not found!" (line 171)
+  RunAction: G4Accumulable<G4int> fTransmissionCount (RunAction.hh line 22),
+    merged and printed under IsMaster()
+  No C++ was changed.
+
+Toolkit
+  Geant4: 11.3.2 (geant4-config --version), ~/geant4-install
+  G4EMLOW: 8.6.1, ~/geant4-install/share/Geant4/data/G4EMLOW8.6.1
+    (G4LEDATA is not exported by geant4.sh in this install; the path is
+    from geant4-config --datasets, and the directory was confirmed on disk)
+  Environment: source ~/geant4-install/bin/geant4.sh
+
+Build
+  Build directory: ~/Phase1_Part2/build
+  cmake -S ~/MXene-PPS-Gamma-Shielding/phase1-narrow-beam -B ~/Phase1_Part2/build
+  make -j$(nproc)
+  CMAKE_BUILD_TYPE empty, no extra flags. The build of the original six
+  energies (~/ShieldingTwin/build/CMakeCache.txt) also has CMAKE_BUILD_TYPE
+  empty, so both builds are unoptimised in the same way.
+  Executable: shielding, ELF 64-bit, BuildID e4999cf05b1c1d20f334dcf7e22891c07c5556d8
+  The v1.5.0 CMakeLists.txt copies run_phase1.py and run_controls.py into
+  the build directory.
+  Note for the record: the older ~/ShieldingTwin source tree calls
+  CreateRunManager() with no argument (default, multithreaded), not
+  SerialOnly. Which binary produced the original six energies should be
+  confirmed separately. The added energies were run serially.
+
+Drivers (master copies in ~/Phase1_Part2/codes, copied to build)
+  run_phase1_added_energies.py    md5 1418ab16afd246a1e9ec755997a45bc2
+  run_controls_added_energies.py  md5 60fd69a232d1ea95d44fac89cbf84e35
+  Differences from v1.5.0 run_phase1.py and run_controls.py, confirmed by
+  diff: docstring, energy list, output file names, a refusal to start if
+  the output file exists, the header string, and a guard that aborts when
+  "not found" or "does not exist in the table" appears in stdout or
+  stderr. Geometry, materials, physics, cuts, scoring, thicknesses
+  (2, 4, 6, 8, 10 mm) and 10^7 histories per run are unchanged.
+
+Smoke test
+  Macro: smoke_Ti3C2O2_30Wt_2mm_80.9979keV.mac  md5 0b727dfc77a735833502f340629f2fdc
+  Ti3C2O2_30Wt, 2 mm, 80.9979 keV, 10^6 histories, serial, no warnings
+  I_0 = 1000000, I = 921633, I/I_0 = 0.921633
+  Wall clock: real 0m5.344s. Log: codes/smoke_test.log
+
+Production runs (from ~/Phase1_Part2/build)
+  Each pass was started as:
+    source ~/geant4-install/bin/geant4.sh
+    systemd-inhibit --what=sleep:idle ... bash -c '{ time python3 [-u] <driver> ; } 2>&1' | tee codes/<log>
+
+  1. python3 run_phase1_added_energies.py
+     465 runs, real 331m48.074s (user 331m5.346s, sys 0m41.833s)
+     Log: codes/run_phase1_added_energies.log
+  2. python3 -u run_phase1_added_energies.py --calibration
+     30 runs, real 22m57.449s (user 22m54.752s, sys 0m2.635s)
+     Log: codes/run_calibration_added_energies.log
+  3. python3 -u run_controls_added_energies.py
+     30 runs, real 17m57.711s (user 17m54.983s, sys 0m2.689s)
+     Log: codes/run_controls_added_energies.log
+  The -u flag only turns off Python output buffering so progress shows
+  live; it does not affect the runs.
+
+Outputs
+  Phase1_AddedEnergies_Dataset.txt       md5 fafd17c3431b73222918d33bd4e7bb90
+    465 rows, I_0 = 10^7 on every row, no zero-count rows
+  Calibration_AddedEnergies_Dataset.txt  md5 1cd8de68c6258c45e8ce32409e4c31f4
+    30 rows. Zero-count rows: G4_Pb 81 keV 8 and 10 mm; G4_Pb 122 keV
+    6, 8 and 10 mm; G4_W 81 keV all five; G4_W 122 keV 4 to 10 mm.
+    Single-count rows: G4_Pb 81 keV 6 mm; G4_Pb 122 keV 4 mm.
+    Full five-point series for both at 241.997 keV.
+  Controls_AddedEnergies_Dataset.txt     md5 51fdacbe27e2ac243d6b8cbac1f4a1fe
+    30 rows, no zero-count rows
+  Originals in ~/Phase1_Part2/build, copies in ~/Phase1_Part2/data.
+  No existing dataset was touched.
+
+
+Fourth added energy: Mn-54 (14 December 2026, same build, same session)
+=======================================================================
+
+Energy: 834.848 (3) keV, emission probability 99.9752 (5) per 100 decays,
+from the LNHB/DDEP Mn-54 table, section 5.2 Gamma Emissions (evaluation by
+KRI, V.P. Chechev and N.K. Kuzmenko, 2014). The IAEA gamma-ray standards
+table gives 834.838 (5) keV; the LNHB value was used so that all four added
+energies come from the same source.
+Reason: to split the 662 to 1173 keV stride (0.57 natural-log units) into
+strides of 0.23 and 0.34.
+
+Same executable, build directory and Geant4/G4EMLOW as above. No C++ changed.
+
+Drivers (master copies in ~/Phase1_Part2/codes, copied to build)
+  run_phase1_mn54.py    md5 6e5bc103218f72f81095776edb17b859
+  run_controls_mn54.py  md5 7ede7e7015959ff65b8e77e19a1c205b
+  Made from the added-energy drivers by exact text substitution. diff shows
+  only the docstring, energies_keV = [834.848], the output file names and
+  the header string.
+
+Smoke test
+  smoke_Ti3C2O2_30Wt_2mm_834.848keV.mac  md5 60c4608fb82a10142aa8e7cf9ad7d8ab
+  I_0 = 1000000, I = 976040, I/I_0 = 0.97604, real 0m4.343s, serial, no warnings
+  Log: codes/smoke_test_mn54.log
+
+Production runs (from ~/Phase1_Part2/build, wrapped as above)
+  1. python3 -u run_phase1_mn54.py                155 runs, real 83m42.029s
+  2. python3 -u run_phase1_mn54.py --calibration  10 runs,  real 8m9.198s
+  3. python3 -u run_controls_mn54.py              10 runs,  real 5m24.713s
+  Logs: codes/run_phase1_mn54.log, codes/run_calibration_mn54.log,
+        codes/run_controls_mn54.log
+
+Outputs
+  Phase1_Mn54_Dataset.txt       md5 d8884aa4eadf69303529cdbbf15e6db2  155 rows, no zero rows
+  Calibration_Mn54_Dataset.txt  md5 006581bd8fcca75f8372f923f93b507b   10 rows, no zero rows
+  Controls_Mn54_Dataset.txt     md5 a1e8c09b7cd91b68162927cb95825318   10 rows, no zero rows
+
+Independent check: codes/nist_screen_834.848keV.txt (NIST elemental mu/rho,
+log-log interpolated, mixed by the v1.5.0 compositions). Phase 1: all 31
+formulations within -0.15 to -0.31 per cent. Calibration and controls were
+predicted before they ran: G4_Pb -0.63 %, G4_W -0.59 %, TiC_30Wt -0.20 %,
+TiO2_30Wt -0.21 %.
+
+Total energies now in the campaign: ten (59.5, 80.9979, 122.06065, 241.997,
+356, 511, 662, 834.848, 1173, 1332 keV).
+
+
+Checks added late on 14 December 2026
+=====================================
+
+Random seed: running the Mn-54 smoke macro twice gave I = 976040 both times,
+so the executable starts every run from the same default random seed (no
+/random/setSeeds in the drivers or macros, the same as the original
+campaign). Each run is a valid estimate, but runs are not statistically
+independent. Mean values are unaffected.
+
+XCOM: data/NIST_XCOM_values_added_energies.txt holds NIST XCOM elemental
+values (with coherent scattering) at 80.9979, 122.06065, 241.997 and
+834.848 keV, retrieved from the XCOM web form, and the composite mu for all
+33 formulations plus G4_Pb and G4_W. Simulation minus XCOM, 31 formulations
+and the two controls: 80.9979 keV -2.43 to +0.38 %; 122.06065 keV -0.16 to
++0.25 %; 241.997 keV -0.21 to +0.13 %; 834.848 keV -0.28 to -0.16 %.
+The largest gaps are the Pb and Bi2O3 series at 80.9979 keV, just below
+the Pb and Bi K-edges (G4_Pb -2.94 %). The original campaign shows the same
+kind of gap for the W series at 59.5 keV, just below the W K-edge (W_30Wt
+-1.65 %).
+
+XCOM energy precision: the Mixture form warns that only 4 significant figures
+of an energy are used, and XCOM prints the four energies as 8.100E-02,
+1.221E-01, 2.420E-01 and 8.349E-01 MeV. Changing the energy by 4-figure
+steps around each point (Pb_30Wt, W_30Wt, PPS) shows the effect of this on
+the reference coefficient is below 0.01 % at 81, 242 and 835 keV and at most
+0.09 % at 122 keV (Pb_30Wt; 0.07 % for W_30Wt, about 0.03 % for PPS). The
+Pb_30Wt result at 0.0809979 MeV (8.394E-01) differs from the result at
+0.08100 MeV (8.393E-01), and 0.834848 MeV prints as 8.349E-01, which
+suggests XCOM computes at the entered energy and only displays 4 figures.
+Either way the effect is far below every deviation discussed.
+
+Repo-format XCOM file: data/NIST_XCOM_values_added_energies_mixture.txt,
+35 Mixture-mode blocks (31 formulations, TiC and TiO2 controls, G4_Pb and
+G4_W calibration) at the four new energies, same layout as
+data/reference/NIST_XCOM_values.txt, generated through the XCOM Mixture
+form with the v1.5.0 mass fractions. All 140 values agree with the
+element-sum table within 0.044 %. XCOM renormalises fractions that do not
+sum to exactly 1 (for example BaSO4_15Wt sums to 1.0001); the effect is
+below 0.01 %. The spot check Pb_30Wt at 0.0809979 MeV gave 8.394E-01 cm2/g
+when entered by hand.
+
+K-edge check (all 10 energies, 35 materials, simulation against XCOM Mixture
+values): all 30 cases below a filler K-edge are negative (Geant4 reads low),
+-0.52 to -2.42 %; all 290 cases above an edge lie within -0.93 to +0.39 %,
+and every case beyond -0.4 % above an edge is a Ti-bearing material or PPS at
+59.5 keV (PPS -0.46 %, TiC_30Wt -0.93 %), a separate low-energy offset.
+Share-weighted test: composite deviation = s x d_filler + (1 - s) x d_PPS,
+where s is the filler element's share of the XCOM composite coefficient.
+The filler deviation implied by each of the six loadings is constant:
+Pb at 80.9979 keV -2.89 % (sd 0.06), against -2.94 % measured for pure
+G4_Pb; Bi at 80.9979 keV -2.49 % (sd 0.05); W at 59.5 keV -1.85 % (sd 0.02);
+Pb at 59.5 keV -0.83 %; Bi at 59.5 keV -0.69 %. Only Pb has an independent
+pure-element check (no G4_Bi run exists, and G4_W at 59.5 keV has no counts).
+
+Reproducibility tests, 15 December 2026 (run by Sidharth)
+=========================================================
+- The original ShieldingTwin build (default multithreaded tasking run manager)
+  reproduced the deposited original-six value exactly: PPS_0Wt, 59.5 keV, 2 mm,
+  I = 9,346,893. That build produced the published Phase 1 campaign.
+- The same case forced to two threads gave 9,346,893 again; both runs created
+  3,162 tasks of 3,162 events, so the result does not depend on thread count.
+- The deposited serial v1.5.0 build reproduces the physics but not the digits:
+  five 59.5 keV cases differ by 0.2 to 2.4 binomial sigma, coefficient shifts
+  -0.300 to +0.027 per cent (mean absolute 0.127 per cent).
+- Consequence: the four added energies (this folder, serial v1.5.0 build) and
+  the original six (multithreaded ShieldingTwin build) come from different
+  builds of the same physics. Coefficients agree statistically, not bit for bit.
+
+Note added for the public repository (release v2.0.0): home-directory paths in this record are
+written as ~/. The original record, with full paths, is kept in the project archive.

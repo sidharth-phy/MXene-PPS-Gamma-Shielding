@@ -1,54 +1,97 @@
 # Gamma-ray shielding of Ti3C2O2 MXene / PPS composites
 
-Geant4 source code, run automation and datasets for the two-phase Monte Carlo study of
-oxygen-terminated Ti3C2O2 MXene in a polyphenylene sulphide (PPS) matrix, benchmarked
-against Pb, W, BaSO4 and Bi2O3 fillers.
+Geant4 source code, run automation, datasets and the scripts behind every figure and
+table of the manuscript, for the two-phase Monte Carlo study of oxygen-terminated
+Ti3C2O2 MXene in a polyphenylene sulphide (PPS) matrix, benchmarked against Pb, W, BaSO4
+and Bi2O3 fillers. The work is fully simulated: no physical specimen or apparatus was
+used.
 
-Everything needed to reproduce the linear and mass attenuation coefficients reported in
-the manuscript is in this repository.
+Everything needed to reproduce the linear and mass attenuation coefficients, the tables
+and the figures reported in the manuscript and its Supplementary Material is in this
+repository.
 
 ## What was simulated
 
 Thirty-one composite formulations (pure PPS plus five fillers at 5, 10, 15, 20, 25 and
-30 wt %), five specimen thicknesses (2, 4, 6, 8 and 10 mm) and six photon energies
-(59.5, 356, 511, 662, 1173 and 1332 keV), at 10^7 primary photon histories per run.
+30 wt %), five specimen thicknesses (2, 4, 6, 8 and 10 mm) and ten photon energies, at
+10^7 primary photon histories per run. The six original energies are the customary
+rounded line energies of common check sources. The four added energies are the
+LNHB/DDEP evaluated line energies, used unrounded:
+
+| Energy (keV) | Source | Campaign |
+|---|---|---|
+| 59.5 | Am-241 | original six |
+| 80.9979 | Ba-133 | added |
+| 122.06065 | Co-57 | added |
+| 241.997 | Pb-214 (Ra-226 chain) | added |
+| 356 | Ba-133 | original six |
+| 511 | Na-22 | original six |
+| 662 | Cs-137 | original six |
+| 834.848 | Mn-54 | added |
+| 1173 | Co-60 | original six |
+| 1332 | Co-60 | original six |
+
+The four added energies were run with the code of release v1.5.0 (commit 98b8b27)
+unchanged: same geometry, materials, physics list, cuts, thicknesses, histories and
+detector response. The run drivers differ only in the energy list, the output file names
+and added safety checks (a refusal to overwrite results, an abort if a material is not
+found, and in Phase 2 a check that the intended material was built), and in the header line
+written at the top of each dataset. The docstring of
+`phase1-narrow-beam/added_energies/run_phase1_added_energies.py` mentions only the energy
+list and the output names; the drivers are left exactly as they were run.
+
+The added energies are written in full in every data file, script and table caption; they
+are rounded only in table heads and figure labels.
 
 | | Phase 1 | Phase 2 |
 |---|---|---|
-| Geometry | vacuum, zero-divergence pencil beam | lab replica: lead collimators, 3" x 3" NaI(Tl), graded-Z castle |
+| Geometry | vacuum, zero-divergence pencil beam | modelled laboratory: lead collimators, 3" x 3" NaI(Tl), graded-Z castle |
 | Scoring | transmitted primary count | total energy deposited in the crystal, Gaussian-broadened |
-| Production runs | 930 | 930 |
-| Calibration runs (G4_Pb, G4_W) | 60 | 60 |
-| Control runs (TiC, TiO2 at 30 wt %) | 60 | not applicable |
-| Air baselines | not required | 6 |
-| Total | 1,050 | 996 |
+| Production runs | 930 + 620 = 1,550 | 930 + 620 = 1,550 |
+| Calibration runs (G4_Pb, G4_W) | 60 + 40 = 100 | 60 + 40 = 100 |
+| Control runs (TiC, TiO2 at 30 wt %) | 60 + 40 = 100 | not applicable |
+| Air baselines | not required | 6 + 4 = 10 |
+| Total | 1,750 | 1,660 |
 
-Grand total 2,046 runs. The 60 Phase 1 control runs sit outside the 31-material
-design matrix and are described below.
+In each sum the first number is the six original energies and the second the four
+added energies. Grand total 3,410 runs. The Phase 1 control runs sit outside the
+31-material design matrix and are described below.
 
 ## Layout
 
 ```
 phase1-narrow-beam/     Geant4 application for the ideal narrow-beam geometry
-phase2-digital-twin/    Geant4 application for the laboratory replica geometry
-analysis/               Material property and comparison scripts
-figures/                Scripts that draw Figures 1 to 15 of the manuscript
-data/                   Reference cross-sections and simulation output
+  added_energies/       run drivers for the four added energies
+phase2-digital-twin/    Geant4 application for the modelled laboratory geometry
+  added_energies/       run driver and smoke test for the four added energies
+analysis/               material properties, comparison with NIST/XCOM, checks, tables
+  original_april_2026/  the working scripts printed in the Supplementary Material
+figures/                scripts for every figure of the manuscript and Supplementary Material
+  v1.5.0/               the scripts of the earlier fifteen-figure arrangement (release v1.5.0)
+tables/                 every table of the manuscript and Supplementary Material, as LaTeX
+  templates/            the same tables with each computed number as a placeholder
+data/                   reference cross-sections and simulation output
 ```
 
 ### phase1-narrow-beam
 
 `shielding.cc` with `src/` and `include/`, a `CMakeLists.txt`, visualisation macros under
-`macros/`, `run_phase1.py` which drives the 930-run production campaign by writing a
-temporary macro per run and parsing the transmitted count from stdout, and
-`run_controls.py` which drives the 60-run control campaign for TiC and rutile
-TiO2 at 30 wt %. The two control compounds sit outside the 31-material design
-matrix and are reported separately in the manuscript.
+`macros/`, `run_phase1.py` which drives the 930-run production campaign at the six original
+energies by writing a temporary macro per run and parsing the transmitted count from
+stdout, and `run_controls.py` which drives the 60-run control campaign for TiC and rutile
+TiO2 at 30 wt %. The two control compounds sit outside the 31-material design matrix and
+are reported separately in the manuscript.
 
-Scoring is in `src/SteppingAction.cc`. All secondaries are terminated at the end of their first tracking step, and a
-primary is counted only if it reaches the detector plane having lost under 0.1 keV and
-with a momentum z-component above 0.999999, which enforces the narrow-beam condition
-assumed by the Beer-Lambert law and by the NIST/XCOM tabulations.
+`added_energies/` holds the drivers that ran the same application at the added energies:
+`run_phase1_added_energies.py` (80.9979, 122.06065 and 241.997 keV) and
+`run_phase1_mn54.py` (834.848 keV), each taking `--calibration` for the G4_Pb and G4_W
+runs, and `run_controls_added_energies.py` and `run_controls_mn54.py` for the controls.
+The two `smoke_*.mac` macros are the one-run checks made before each campaign.
+
+Scoring is in `src/SteppingAction.cc`. All secondaries are terminated at the end of their
+first tracking step, and a primary is counted only if it reaches the detector plane having
+lost under 0.1 keV and with a momentum z-component above 0.999999, which enforces the
+narrow-beam condition assumed by the Beer-Lambert law and by the NIST/XCOM tabulations.
 
 ### phase2-digital-twin
 
@@ -60,7 +103,11 @@ entrance window, a 76.2 x 76.2 mm NaI crystal and the Al / Cu / Sn / Pb lateral 
 `src/EventAction.cc` accumulates energy deposited in the crystal and applies Gaussian
 broadening with FWHM = 2.06 sqrt(E) keV. `src/RunAction.cc` writes a 1 keV-per-bin
 spectrum from 0 to 1499 keV. `run_phase2.py` integrates each spectrum over a +/- 2 sigma
-window about the photopeak and divides by the air-baseline count for that energy.
+window about the photopeak, with the window edges truncated to whole bins, and divides by
+the air-baseline count for that energy. `added_energies/run_phase2_added_energies.py` is the
+same driver with the four added energies, its own output names, a refusal to start if its
+results file already exists and two checks that the intended material was built;
+`added_energies/smoke_phase2.py` is the one-run check made before that campaign.
 
 Note that the primary is a zero-divergence pencil beam fired along the collimator bore
 axis, adopted for computational economy. No primary strikes the collimator body.
@@ -73,8 +120,14 @@ axis, adopted for computational economy. No primary strikes the collimator body.
 | `elemental_fractions.py` | Elemental mass fractions for the Geant4 `AddElement` calls |
 | `effective_atomic_number.py` | Z_eff by Mayneord's power law, m = 2.94 |
 | `lab_mass_recipe.py` | Masses of filler and matrix for a 50 mm x 2 mm disc |
-| `nist_comparison.py` | Regenerates `data/phase1/Phase1_Validation_Dataset.csv` from the master dataset and the NIST/XCOM reference |
+| `nist_comparison.py` | Phase 1 against NIST/XCOM. With no arguments it regenerates `data/phase1/Phase1_Validation_Dataset.csv` (six energies); with `--nist`, `--master`, `--out` and `--summary` it runs all ten energies (command below) |
 | `verify_phase2_derived.py` | Checks every derived column of `data/phase2/Phase2_Data_Validated.txt` against the counts it came from and against the NIST/XCOM reference. Writes nothing |
+| `verify_phase2_spectra.py` | Re-derives every Phase 2 count, I and I0, at all ten energies from the spectrum files, using the window code imported from the two run drivers. Writes nothing |
+| `make_tables.py` | Rebuilds every table of the manuscript and Supplementary Material from the datasets; `--check` compares them byte for byte with `tables/` |
+
+`original_april_2026/` holds the eleven working scripts reproduced as listings in the
+Supplementary Material, unchanged. They are kept as a record of how the first analysis was
+done; the scripts above are the ones that reproduce the reported numbers.
 
 `composite_density.py` takes filler densities of Pb 11.34, BaSO4 4.50, W 19.25,
 Bi2O3 8.90 and Ti3C2O2 5.44 g/cm3, with PPS at 1.35 g/cm3, and TiC 4.93 and
@@ -90,53 +143,116 @@ were run, so that the deposited code is the code that produced the deposited dat
 
 ### figures
 
-`fig1.py` to `fig4.py` draw the four schematic figures of the manuscript. Each one
-computes its coordinates from the lattice parameters given in the manuscript or from the
-geometry constants in the corresponding `DetectorConstruction.cc`, so a figure can be
-checked against the geometry it claims to show. `fig_series.py` draws Figures 5 to 10,
-`fig_overlay_dev_stack.py` Figure 11, `fig_spectra_panel.py` Figure 12,
-`fig_lac_loading.py` Figure 13, `fig_merit_panel.py` Figure 14 and `fig_zeff_ef_panel.py`
-Figure 15, all from the deposited Phase 2 datasets. `render_all.py` runs the lot and writes
-all 15 manuscript figures as a PNG and a vector PDF each, with no arguments, from a clean
-clone, and `check_fig.py` measures a rendered figure against the publisher's artwork
-limits. See `figures/README.md`.
+`render_all_final.py` draws every figure of the manuscript (Figs 1 to 8, as PDF, with a
+PNG preview of Figs 3 to 8) and of the Supplementary Material (Fig. S1, the ten
+per-energy series figures and the spectra figure, as PNG):
+
+    python3 figures/render_all_final.py figures_out
+
+| Script | Draws |
+|---|---|
+| `fig1_fig2_schematics.py` | Fig. 1, Ti3C2O2 structure; Fig. 2, Phase 1 and Phase 2 geometry (from the v1.5.0 schematic scripts, with three label positions moved; the edits are listed at the head of the script) |
+| `render_ten_energy_figures.py` | runs `fig3_series.py` to `fig8_litcomp.py` |
+| `fig3_series.py` to `fig8_litcomp.py` | Figs 3 to 8 |
+| `supp_figures.py` | Fig. S1 (sections of the Phase 2 geometry), the per-energy series figures and the transmitted spectra |
+| `tenE_data.py` | reads the datasets and computes the coefficients; `tenE_style.py` sets the type sizes; `tenE_check.py` is the layout check every figure prints |
+
+A line starting `PROBLEM` in the output means that figure must not be used. The scripts
+need numpy and matplotlib. Drawn with Python 3.13, matplotlib 3.11.2 and numpy 2.5.3 on
+Linux, the PDFs come out byte for byte the same as the submitted ones. On another system
+the placing of text on the pixel grid can differ slightly; the plotted values do not
+depend on the machine.
+
+`v1.5.0/` holds the scripts of the earlier fifteen-figure arrangement, moved here from
+`figures/` so that release v1.5.0 can still be reproduced from this tree. The only change is
+one line per script that sets the repository root one folder further up; the figures they
+draw are unchanged (`python3 ../figures/v1.5.0/render_all.py` from a `build/` folder). See
+`figures/v1.5.0/README.md`.
+
+### tables
+
+`tables/` holds the five manuscript tables (`table1_config.tex` to `table5_lit.tex`) and the
+fourteen Supplementary tables (`tables/supplementary/S01` to `S14`). `tables/templates/` holds
+the same files with every simulation result in the body of a table replaced by a placeholder
+naming the quantity, for example `@@mu1|Pb_30Wt|59.5|4@@` for the Phase 1 coefficient of
+30 wt % Pb/PPS at 59.5 keV to four decimals. `analysis/make_tables.py` computes every
+placeholder from the datasets and writes the tables; with `--check` it confirms that the
+result is identical to `tables/`:
+
+    python3 analysis/make_tables.py --check tables_out
+
+Everything else is kept as written: column heads, the configuration rows and run counts of
+Table 1, the literature values in Table 5, the prose cells of Tables S1 and S14, and the
+captions. Some captions quote numbers taken from the results (for example the ranges in
+the caption of Table S12); those are text in the template, so `--check` does not recompute
+them.
 
 ### data
 
-`reference/NIST_XCOM_values.txt` holds NIST/XCOM mass attenuation coefficients for all
-31 composites at the six energies. The eight columns are photon energy, coherent
-scattering, incoherent scattering, photoelectric absorption, pair production in the
-nuclear field, pair production in the electron field, total attenuation with coherent
-scattering and total attenuation without coherent scattering. Column 7, the total with
-coherent scattering, is the column used throughout, because the Phase 1 counter rejects
-coherently scattered photons along with every other interaction.
+`reference/NIST_XCOM_values.txt` holds NIST/XCOM mass attenuation coefficients for the 31
+composites and the two controls at the six original energies;
+`reference/NIST_XCOM_values_added_energies_mixture.txt` holds them for the 31 composites,
+the two controls and G4_Pb and G4_W at the four added energies, and
+`reference/NIST_XCOM_values_added_energies.txt` holds the elemental XCOM values at the added
+energies and the mixture-rule composite coefficients computed from them. The eight columns are photon energy, coherent scattering, incoherent
+scattering, photoelectric absorption, pair production in the nuclear field, pair
+production in the electron field, total attenuation with coherent scattering and total
+attenuation without coherent scattering. Column 7, the total with coherent scattering, is
+the column used throughout, because the Phase 1 counter rejects coherently scattered
+photons along with every other interaction. XCOM prints energies to four significant
+figures, so 80.9979 keV appears as 8.100E-02 MeV; each run energy is matched to the
+XCOM row within half a unit in the fourth figure.
 
-`phase1/` holds the 930-row production dataset, the 60-row calibration dataset and the
-derived validation CSV carrying per-thickness and averaged coefficients alongside the
-NIST values. `phase2/` holds the 990-row photopeak dataset and `Phase2_Data_Validated.txt`,
-the derived file the Phase 2 figures are drawn from. The derived file repeats the `I0` and
+`phase1/` holds the six-energy datasets: 930 production rows, 60 calibration rows, 60
+control rows and the derived validation CSV carrying per-thickness and averaged
+coefficients alongside the NIST values. `phase1_added/` holds the same three kinds of
+dataset for the added energies, one set for 80.9979, 122.06065 and 241.997 keV
+(`*_AddedEnergies_Dataset.txt`) and one for 834.848 keV (`*_Mn54_Dataset.txt`), with the run
+logs, the smoke-test logs, an independent mixture-rule screen at 834.848 keV written before the
+calibration and control runs (`notes/`) and `provenance.txt`.
+
+`phase2/` holds the 990-row six-energy photopeak dataset and `Phase2_Data_Validated.txt`,
+the derived file the v1.5.0 figures are drawn from. The derived file repeats the `I0` and
 `I` columns of the master dataset unchanged and adds per-thickness and five-point averaged
-coefficients, the NIST/XCOM reference values and the signed deviations from them. Every
-coefficient in it follows from the counts beside it by `mu = ln(I0/I)/x`, as Section 2.8 of
-the manuscript describes, and eight rows carry `N/A` where complete attenuation left no
-transmitted count to take a logarithm of.
+coefficients, the NIST/XCOM reference values and the signed deviations from them. Eight
+rows carry `N/A` where complete attenuation left no transmitted count to take a logarithm
+of. `phase2_added/` holds the 660-row dataset for the added energies,
+`Phase2_AddedEnergies_Coefficients_vs_Phase1.csv` with the Phase 1 and Phase 2 coefficients
+at those energies and the difference between them, the run logs and `provenance.txt`.
 
-`Phase1_Validation_Dataset.csv` is regenerated by `analysis/nist_comparison.py`, which
-recomputes every coefficient from the integer counts in the master dataset and compares
-it against the full-precision mixture-rule benchmark. Column definitions: `Ratio (I/I_0)`
-is the transmitted fraction, `Abs. sigma(T)` is sqrt(I)/I_0, `LAC_sim` and `MAC_sim` are
-the per-thickness coefficients, `Avg LAC_sim` and `Avg MAC_sim` are the five-point means
-that the manuscript reports, and the two `% Error` columns are signed deviations of those
-means from the NIST/XCOM values. `Abs. Poisson Error` in the master datasets is the same
-quantity as `Abs. sigma(T)`.
+`phase2/spectra/` holds all 996 six-energy spectrum CSVs (990 production runs and six air
+baselines) and `phase2_added/spectra/` all 664 added-energy ones (660 and four). Each file
+is a 1 keV-per-bin histogram from 0 to 1499 keV as written by `RunAction.cc`. Integrating
+one over the photopeak window of its run driver reproduces the matching `I` column count
+for count, and the baseline files reproduce `I0` the same way; `verify_phase2_spectra.py`
+makes that check over all 1,650 rows.
 
-`phase2/spectra/` holds all 996 Phase 2 spectrum CSVs, being the 990 production runs and the six
-air baselines. Each file is a 1 keV-per-bin histogram from 0 to 1499 keV as written by
-`RunAction.cc`. Integrating one over the photopeak window that `run_phase2.py` defines reproduces
-the matching `I` column of `Phase2_Master_Dataset.txt` exactly, count for count, and the six
-baseline files reproduce the `I0` column the same way. That check has been run over the whole
-dataset: all 990 rows and all six baselines agree to the count, so every number in the master
-dataset can be rederived from the raw histograms beside it.
+`Phase1_Validation_Dataset.csv` column definitions: `Ratio (I/I_0)` is the transmitted
+fraction, `Abs. sigma(T)` is sqrt(I)/I_0, `LAC_sim` and `MAC_sim` are the per-thickness
+coefficients, `Avg LAC_sim` and `Avg MAC_sim` are the five-point means that the manuscript
+reports, and the two `% Error` columns are signed deviations of those means from the
+NIST/XCOM values. `Abs. Poisson Error` in the master datasets is the same quantity as
+`Abs. sigma(T)`.
+
+## Reproducing the reported numbers
+
+From the repository root, with Python 3 (numpy and matplotlib for the figures only):
+
+```bash
+python3 analysis/verify_phase2_spectra.py          # every Phase 2 count from the spectra
+python3 analysis/nist_comparison.py \
+    --nist data/reference/NIST_XCOM_values.txt \
+    --nist data/reference/NIST_XCOM_values_added_energies_mixture.txt \
+    --master data/phase1/Phase1_Master_Dataset.txt \
+    --master data/phase1_added/Phase1_AddedEnergies_Dataset.txt \
+    --master data/phase1_added/Phase1_Mn54_Dataset.txt \
+    --out phase1_ten_energies.csv --summary phase1_summary.csv
+python3 analysis/make_tables.py --check tables_out # every table, compared with tables/
+python3 figures/render_all_final.py figures_out    # every figure
+```
+
+The ten-energy comparison prints a mean absolute deviation from NIST/XCOM of 0.2602 % over
+the 310 composite-energy pairs, largest 2.4193 % (30 wt % Pb/PPS at 80.9979 keV).
 
 ## Building
 
@@ -150,12 +266,13 @@ cmake .. && make -j$(nproc)
 Then run the campaign from the build directory:
 
 ```bash
-python3 run_phase1.py                 # 930 production runs
+python3 run_phase1.py                 # 930 production runs, six energies
 python3 run_phase1.py --calibration   # 60 calibration runs on G4_Pb and G4_W
 ```
 
 The build copies `run_phase1.py`, `run_controls.py` and the visualisation macros next to
-the executable, so no manual copying is needed.
+the executable. The drivers in `added_energies/` are copied there by hand and run the same
+way.
 
 Phase 2 builds the same way. Run `quick_check_phase2.py` first, which executes four short
 cases and reports the photopeak windows, before committing to the full campaign.
@@ -164,18 +281,17 @@ cases and reports the photopeak windows, before committing to the full campaign.
 
 Geant4 11.3.2, physics list FTFP_BERT with the electromagnetic component replaced by
 G4EmLivermorePhysics, which in Geant4 11.x drives the Livermore photon models from the
-G4EMLOW data library derived from the EPICS2017 evaluation. Default production cuts
-throughout, which for the FTFP_BERT reference list is a range cut of 0.7 mm. Runs were
-executed single-threaded, and both applications pass `G4RunManagerType::SerialOnly` to the
-run manager factory so that a rebuild on a different machine cannot silently switch to the
-multithreaded manager.
+G4EMLOW data library derived from the EPICS2017 evaluation (G4EMLOW 8.6.1). Default
+production cuts throughout, which for the FTFP_BERT reference list is a range cut of 0.7 mm.
+Runs were executed single-threaded, and both applications pass
+`G4RunManagerType::SerialOnly` to the run manager factory so that a rebuild on a different
+machine cannot silently switch to the multithreaded manager.
 
 No random number seed is set anywhere in this code, so every run starts the default
-Geant4 engine from the same state, so the campaign is
-repeatable only when rerun with the same threading configuration and the same build. One
-consequence
-is that the five thickness runs for a given material and energy replay the same primary
-photon sequence, so they are not independent samples.
+Geant4 engine from the same state, and the campaign is repeatable only when rerun with the
+same threading configuration and the same build. One consequence is that the five
+thickness runs for a given material and energy replay the same primary photon sequence, so
+they are not independent samples.
 
 ## How the coefficients were extracted
 
@@ -184,23 +300,27 @@ five values were averaged. Each per-thickness value is anchored at the origin by
 construction, since I equals I0 at zero thickness. The reported coefficient is that mean,
 not a fitted regression slope.
 
+For the two calibration materials, G4_Pb and G4_W, a thicker slab passes no photon at the
+lowest energies. There the coefficient comes from the 2 mm run alone, and G4_W at
+80.9979 keV, where even the 2 mm run passes none, has no coefficient. The calibration
+materials are not part of the 31-composite results.
+
 In Phase 1, I0 is the number of primaries fired and carries no counting uncertainty. In
 Phase 2, I0 is the photopeak integral from an air-disc baseline run at the same energy:
-8,271,445 at 59.5 keV, 8,392,067 at 356 keV, 6,913,935 at 511 keV, 5,828,808 at 662 keV,
-3,835,531 at 1173 keV and 3,487,416 at 1332 keV.
+8,271,445 at 59.5 keV, 8,826,325 at 80.9979 keV, 9,203,626 at 122.06065 keV, 9,158,583 at
+241.997 keV, 8,392,067 at 356 keV, 6,913,935 at 511 keV, 5,828,808 at 662 keV, 4,928,605 at
+834.848 keV, 3,835,531 at 1173 keV and 3,487,416 at 1332 keV.
 
 ## Citation
 
 If you use this code or these datasets, please cite the associated manuscript. See
 `CITATION.cff`.
 
+Every release is archived on Zenodo. The concept DOI
+[10.5281/zenodo.23406292](https://doi.org/10.5281/zenodo.23406292) always resolves to the
+latest version. Release v1.5.0, the six-energy deposit, is
+[10.5281/zenodo.24348894](https://doi.org/10.5281/zenodo.24348894).
+
 ## Licence
 
 MIT. See `LICENSE`.
-
-## DOI
-
-Archived on Zenodo. Concept DOI, always the latest version:
-https://doi.org/10.5281/zenodo.23406292
-
-Release v1.5.0: https://doi.org/10.5281/zenodo.24348894
