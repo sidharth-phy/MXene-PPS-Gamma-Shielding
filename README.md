@@ -35,8 +35,8 @@ The four added energies were run with the code of release v1.5.0 (commit 98b8b27
 unchanged: same geometry, materials, physics list, cuts, thicknesses, histories and
 detector response. The run drivers differ only in the energy list, the output file names
 and added safety checks (a refusal to overwrite results, an abort if a material is not
-found, and in Phase 2 a check that the intended material was built), and in the header line
-written at the top of each dataset. The docstring of
+found, and in Phase 2 a check that the intended material was built), and, in Phase 1, in
+the header line written at the top of each dataset. The docstring of
 `phase1-narrow-beam/added_energies/run_phase1_added_energies.py` mentions only the energy
 list and the output names; the drivers are left exactly as they were run.
 
@@ -88,7 +88,12 @@ are reported separately in the manuscript.
 These two drivers are the ones that were run. For deposit they gained a docstring and
 comments, and `run_phase1.py` also gained a `--calibration` option and prints the ratio
 column to six decimals; the runs themselves are unchanged. The control drivers refer to
-the controls as Table 7, which is Table 3 in the manuscript.
+the controls as Table 7, which is Table 3 in the manuscript. The material check in
+`run_controls.py` searches only the standard output, while the warning for a missing
+material goes to the error stream, so the check would not have stopped a run, although its
+docstring says it would; the two added-energy control drivers search both streams. The
+control coefficients agree with NIST/XCOM within 1 % at every energy (Table 3 of the
+manuscript), so the intended materials were built.
 
 `added_energies/` holds the drivers that ran the same application at the added energies:
 `run_phase1_added_energies.py` (80.9979, 122.06065 and 241.997 keV) and
@@ -111,10 +116,13 @@ entrance window, a 76.2 x 76.2 mm NaI crystal and the Al / Cu / Sn / Pb lateral 
 Scoring is in `src/SteppingAction.cc`. Energy deposited in `NaICrystal` by any particle is
 added to the event total. Any track other than the primary that takes a step in one of the
 three lead volumes, `SourceColl`, `MidColl` or `PbCastle`, is killed at the end of that
-step, wherever it was produced. The primary photon (track 1) is never killed and is tracked
-on after scattering, as stated in Table 1 and Section 2.4 of the manuscript. The comment
-above that code speaks of secondaries created inside the lead, but the test is on the
-volume of the step, so a secondary that enters the lead from outside is killed as well.
+step, wherever it was produced. The primary photon (track 1) is never killed and is
+tracked on after scattering, as stated in Section 2.4 of the manuscript. The comment above
+that code speaks of secondaries created inside the lead, but the test is on the volume of
+the step, so a secondary that enters the lead from outside is killed as well. The comment
+at line 25 says "we measure" the full energy deposition; it means the energy that the
+simulation scores in the crystal. In the same way, "no measurable contribution" in the
+comment at line 42 means no contribution that would show in the simulated counts.
 
 The constants at the head of `src/DetectorConstruction.cc` are marked `[LAB]`, with a
 comment asking for them to be checked against the real laboratory set-up before the
@@ -123,27 +131,32 @@ dimensions given above and in the manuscript, and every Phase 2 run used them. N
 has changed since release v1.5.0, which ran the added energies, so the comments are left as
 they stand.
 
-The folder name `phase2-digital-twin` and the CMake project names `ShieldingTwin` (Phase 1)
-and `ShieldingExactTwin` (Phase 2), the second of which also appears in the header lines of
-the Phase 2 datasets, are working names from an early stage. The manuscript calls the Phase 2 geometry the laboratory
-replica; it is a model only, and no physical apparatus exists.
+The folder name `phase2-digital-twin` and the CMake project names `ShieldingTwin` (Phase
+1) and `ShieldingExactTwin` (Phase 2), the second of which also appears in the header
+lines of the Phase 2 datasets, are working names from an early stage. The manuscript calls
+the Phase 2 geometry the laboratory replica; it is a model only, and no physical apparatus
+exists.
 
 Some other comments in the Phase 2 code are older than the manuscript and are left as they
 were run. The constant `NIST_A` = 2.06 keV^0.5 in `run_phase2.py`,
-`added_energies/run_phase2_added_energies.py` and `quick_check_phase2.py` is the resolution
-coefficient of Eq. (3) of the manuscript; its name does not mean that it comes from NIST. The
-comments in the two run drivers and in `src/EventAction.cc` that call the 2.06 sqrt(E) rule
-validated, realistic for NaI or a Saint-Gobain value do not describe a check made in this
-work. The manuscript treats it as an assumed resolution, wider than real 3" x 3" detectors
-at 59.5 keV and slightly wider at 662 keV (Section S5.4 of the Supplementary Material); the
-8.0 % FWHM at 662 keV quoted there is 2.06 sqrt(662)/662. The comment in `shielding.cc` that
-the Livermore data are validated down to 250 eV is out of date; the manuscript gives 100 eV,
-the lowest energy of the G4EMLOW tables. The 95.4 % in the window comment of
-`run_phase2_added_energies.py` is the +/- 2 sigma fraction of a Gaussian, 95.45 %, rounded down; the window actually summed
-holds 95.46 to 96.15 %, as stated below. In `quick_check_phase2.py`, "Phase 1 validated"
-means the Phase 1 value that agrees with NIST/XCOM, and "real lab conditions" means the
-modelled laboratory geometry. The word "Validated" in the name and header of
-`Phase2_Data_Validated.txt` refers to the checks of the derived columns, not to a measurement.
+`added_energies/run_phase2_added_energies.py` and `quick_check_phase2.py` is the
+resolution coefficient of Eq. (3) of the manuscript; its name does not mean that it comes
+from NIST. The comments in the two run drivers and in `src/EventAction.cc` that call the
+2.06 sqrt(E) rule validated, realistic for NaI or a Saint-Gobain value do not describe a
+check made in this work. The manuscript treats it as an assumed resolution, wider than
+real 3" x 3" detectors at 59.5 keV and slightly wider at 662 keV (Section S5.4 of the
+Supplementary Material); the 8.0 % FWHM at 662 keV in those comments and in Table S8 is
+2.06 sqrt(662)/662. The comment in `shielding.cc` that the Livermore data are validated
+down to 250 eV is out of date; the manuscript gives 100 eV, the lowest energy of the
+G4EMLOW tables. The 95.4 % in the window comment of `run_phase2_added_energies.py` is the
++/- 2 sigma fraction of a Gaussian, 95.45 %, rounded down; the window actually summed
+holds 95.46 to 96.15 %, as stated below. The window comment of `run_phase2.py` was brought
+up to date in release v2.0.0; nothing else in that driver has changed since v1.5.0. In
+`quick_check_phase2.py`, "Phase 1 validated" means the Phase 1 value that agrees with
+NIST/XCOM, "real lab conditions" means the modelled laboratory geometry, and "its own
+measured baseline" means the count of its own simulated air-disc run at 59.5 keV. The word
+"Validated" in the name and header of `Phase2_Data_Validated.txt` refers to the checks of
+the derived columns, not to a measurement.
 
 `src/EventAction.cc` accumulates energy deposited in the crystal and applies Gaussian
 broadening with FWHM = 2.06 sqrt(E) keV. `src/RunAction.cc` writes a 1 keV-per-bin
@@ -157,8 +170,8 @@ same driver with the four added energies, its own output names, a refusal to sta
 results file already exists and two checks that the intended material was built;
 `added_energies/smoke_phase2.py` is the one-run check made before that campaign.
 
-Note that the primary is a zero-divergence pencil beam fired along the collimator bore
-axis, adopted for computational economy. No primary strikes the collimator body.
+The primary is a zero-divergence pencil beam fired along the collimator bore axis, chosen
+to save computing time, so no primary strikes the collimator body.
 
 ### analysis
 
@@ -167,7 +180,7 @@ axis, adopted for computational economy. No primary strikes the collimator body.
 | `composite_density.py` | Composite densities from the inverse rule of mixtures |
 | `elemental_fractions.py` | Elemental mass fractions for the Geant4 `AddElement` calls |
 | `effective_atomic_number.py` | Z_eff by Mayneord's power law, m = 2.94 |
-| `lab_mass_recipe.py` | Masses of filler and matrix for a 50 mm x 2 mm disc |
+| `lab_mass_recipe.py` | Masses of filler and matrix that a 50 mm x 2 mm disc would need (none was made) |
 | `nist_comparison.py` | Phase 1 against NIST/XCOM. With no arguments it regenerates `data/phase1/Phase1_Validation_Dataset.csv` (six energies); with `--nist`, `--master`, `--out` and `--summary` it runs all ten energies (command below) |
 | `verify_phase2_derived.py` | Checks every derived column of `data/phase2/Phase2_Data_Validated.txt` against the counts it came from and against the NIST/XCOM reference. Writes nothing |
 | `verify_phase2_spectra.py` | Re-derives every Phase 2 count, I and I0, at all ten energies from the spectrum files, using the window code imported from the two run drivers. Writes nothing |
@@ -178,13 +191,33 @@ axis, adopted for computational economy. No primary strikes the collimator body.
 Supplementary Material (Section S12). Their code is as it was run; the comments and the
 wording of the progress messages were shortened for print, exactly as in the listings, and
 the original local file paths are kept. They are a record of how the first analysis was
-done; the scripts above are the ones that reproduce the reported numbers. Three of them
-expect inputs laid out as on the original machine: `Final_code_summation.py` reads an Excel
-copy of `data/phase2/Phase2_Data_Validated.txt`, which is not deposited, and `masterscript.py`
-and `spectra_plotting.py` look for the spectra in one folder per energy, whereas
-`data/phase2/spectra/` holds them all in one folder. To run them, the local paths at the top of
-each script must be changed, the text file converted to an .xlsx sheet with one column per
-field, and each energy folder made a link to `data/phase2/spectra/`.
+done; the scripts above are the ones that reproduce the reported numbers. Four of them,
+`Density_at_different_weigth_percentage.py`, `effective_atomic_number.py`,
+`mass_for_diff_filler.py` and `wi_calculation.py`, read no input file and run as they are.
+`Graph_Plotting.py` runs once the folder named at its top is changed to `data/phase2/`,
+and `HVL_and_RPE.py` and `LAC_vs_weight_percentage.py` once the file named at their top is
+changed to `data/phase2/Phase2_Data_Validated.txt`; all three save their figures in that
+folder. The other four expect inputs laid out as on the original machine.
+`Final_code_summation.py` reads an Excel copy of `data/phase2/Phase2_Data_Validated.txt`,
+which is not deposited, and `masterscript.py` and `spectra_plotting.py` look for the
+spectra in one folder per energy, whereas `data/phase2/spectra/` holds them all in one
+folder. To run these three, the local paths at the top of each script, and the output path
+near the end of `masterscript.py`, must be changed, the text file converted to an .xlsx
+sheet with one column per field, and each energy folder made a link to
+`data/phase2/spectra/`. `final_analysis.py` reads `NIST Updated Values.txt` and
+`Phase1_Master_Dataset.txt` from the folder it is run in, so
+`data/reference/NIST_XCOM_values.txt` and `data/phase1/Phase1_Master_Dataset.txt` have to
+be copied there under those names. It also expects each NIST/XCOM block to be headed by
+the material name used in the datasets, such as `Pb_30Wt` or `PPS_0Wt`, where the
+deposited file has `30 Pb` and `100% PPS`; with the headings left as they are it still
+runs, but the two NIST columns and the error column of its output read N/A. The two
+control blocks at the end of the file, headed `30 TiC (control)` and `30 TiO2 (control)`,
+have to be deleted: left in, their values replace those of `Ti3C2O2_30Wt`, the block
+before them, and renamed `TiC_30Wt` and `TiO2_30Wt` they stop the script with a KeyError,
+since it holds no density for either. Its NIST values are those of the eighth column, the
+total without coherent scattering, so they differ from the ones in
+`data/phase1/Phase1_Validation_Dataset.csv`, as Section S12 of the Supplementary Material
+notes.
 
 `composite_density.py` takes filler densities of Pb 11.34, BaSO4 4.50, W 19.25, Bi2O3 8.90
 and Ti3C2O2 5.44 g/cm3, with PPS at 1.35 g/cm3, and TiC 4.93 and TiO2 4.23 g/cm3 for the
@@ -218,23 +251,27 @@ per-energy series figures and the spectra figure, as PNG):
 | `tenE_data.py` | reads the datasets and computes the coefficients; `tenE_style.py` sets the type sizes; `tenE_check.py` is the layout check every figure prints |
 
 A line starting `PROBLEM` in the output means that figure must not be used. The scripts
-need numpy and matplotlib. Drawn with Python 3.13, matplotlib 3.11.2 and numpy 2.5.3 on
-Linux, the PDFs come out byte for byte the same as the submitted ones. On another system
-the placing of text on the pixel grid can differ slightly; the plotted values do not
-depend on the machine.
+need numpy and matplotlib. Drawn with Python 3.13, matplotlib 3.11.2, numpy 2.5.3 and
+fonttools 4.67.0 on Linux, the PDFs of Figs 2 to 8 come out byte for byte the same as the
+submitted ones; matplotlib embeds the fonts with fonttools, and another fonttools version
+can change the bytes of every PDF. Fig. 1 and the PNG files can still differ slightly, by
+a pixel or two in size or in where text falls, since the placing of text on the pixel grid
+can differ between builds of matplotlib; the plotted values do not depend on the machine.
 
 `published/` holds the figure files exactly as they appear in the manuscript (`fig1.pdf` to
 `fig8.pdf`) and the Supplementary Material (Figs S1 to S12, as PNG), so that they can be
 viewed without running anything. Its README gives the figure number, the script and the
-md5 of each file. The scripts reproduce them byte for byte, except `sections.png`, which
-they reproduce pixel for pixel.
+md5 of each file. On the machine that drew them, the scripts reproduce them byte for byte,
+except `sections.png`, which they reproduce pixel for pixel.
 
 `v1.5.0/` holds the scripts of the earlier fifteen-figure arrangement, moved here from
-`figures/` so that release v1.5.0 can still be reproduced from this tree. The only change is
-one line per script that sets the repository root one folder further up; the figures they
-draw are unchanged (`python3 ../figures/v1.5.0/render_all.py` from a `build/` folder). In
+`figures/` so that release v1.5.0 can still be reproduced from this tree. The only code
+change is one line in `render_all.py` and in each of the six scripts that draw the data
+figures, which sets the repository root one folder further up; the figures they draw are
+unchanged (`python3 ../figures/v1.5.0/render_all.py` from a `build/` folder). In
 `superseded/fig_hvl_rpe.py` and `superseded/fig_summary.py` seven comments that described
-past edits were removed or reworded; their code is unchanged. See
+past edits were removed or reworded; their code is unchanged. The three scripts in
+`superseded/` need their input path given, as they already did in v1.5.0. See
 `figures/v1.5.0/README.md`.
 
 ### tables
@@ -291,20 +328,28 @@ of. `phase2_added/` holds the 660-row dataset for the added energies,
 `Phase2_AddedEnergies_Coefficients_vs_Phase1.csv` with the Phase 1 and Phase 2 coefficients
 at those energies and the difference between them, the run logs and `provenance.txt`.
 The `~/` paths in the two `provenance.txt` files are on the machine that ran the
-campaigns; nothing in this repository depends on them. Those files were written when the runs
-were made, so "the release cited in the manuscript" in `data/phase1_added/provenance.txt` means v1.5.0, the release cited at
-that time.
+campaigns, and their `codes/`, `data/` and `spectra_added/` paths are working folders of
+that machine; nothing in this repository depends on them. The files they name are all
+here: the drivers and smoke tests in the `added_energies/` folders of the two
+applications, the logs in `data/phase1_added/logs/` and `data/phase2_added/logs/`, the
+834.848 keV screen in `data/phase1_added/notes/`, the XCOM files in `data/reference/`, and
+the datasets, the coefficient file and the spectra in `data/phase1_added/`,
+`data/phase2_added/` and `data/phase2_added/spectra/`. Those files were written when the
+runs were made, so "the release cited in the manuscript" in
+`data/phase1_added/provenance.txt` means v1.5.0, the release cited at that time, and
+"measured for pure G4_Pb" there means the deviation found in the simulated G4_Pb
+calibration runs.
 
-`phase2/spectra/` holds all 996 six-energy spectrum CSVs (990 production runs and six air
-baselines) and `phase2_added/spectra/` all 664 added-energy ones (660 and four). Each file
-is a 1 keV-per-bin histogram from 0 to 1500 keV. The first column holds the lower edge of
-each bin: the row labelled i counts pulse heights from i to i + 1 keV. The 996 six-energy
-files were written by the original build, which headed that column `bin_centre_keV`; the
-deposited `RunAction.cc`, which wrote the 664 added-energy files, heads it
-`bin_lower_edge_keV`. Only the label differs. The files are left as they were written.
-Integrating one over the photopeak window of its run driver reproduces the matching `I`
-column count for count, and the baseline files reproduce `I0` the same way;
-`verify_phase2_spectra.py` makes that check over all 1,650 rows.
+`phase2/spectra/` holds all 996 six-energy spectrum CSVs (990 production runs and six
+air-disc reference runs) and `phase2_added/spectra/` all 664 added-energy ones (660 and
+four). Each file is a 1 keV-per-bin histogram from 0 to 1500 keV. The first column holds
+the lower edge of each bin: the row labelled i counts pulse heights from i to i + 1 keV.
+The 996 six-energy files were written by the original build, which headed that column
+`bin_centre_keV`; the deposited `RunAction.cc`, which wrote the 664 added-energy files,
+heads it `bin_lower_edge_keV`. Only the label differs. The files are left as they were
+written. Integrating one over the photopeak window of its run driver reproduces the
+matching `I` column count for count, and the reference files (`spec_BASELINE_*`) reproduce
+`I0` the same way; `verify_phase2_spectra.py` makes that check over all 1,650 rows.
 
 `Phase1_Validation_Dataset.csv` column definitions: `Ratio (I/I_0)` is the transmitted
 fraction, `Abs. sigma(T)` is sqrt(I)/I_0, `LAC_sim` and `MAC_sim` are the per-thickness
@@ -333,11 +378,12 @@ file reappear unchanged, and that every six-energy average agrees with the value
 
 ## Reproducing the reported numbers
 
-From the repository root, with Python 3 (numpy and matplotlib for the figures only;
-`composite_density.py`, `effective_atomic_number.py` and `lab_mass_recipe.py` also need
-pandas, and `pip install -r requirements.txt` installs these three along with pillow and scipy,
-which only the `figures/v1.5.0` scripts use, and openpyxl for the two Excel scripts in
-`analysis/original_april_2026`):
+From the repository root, with Python 3. The figure scripts need numpy and matplotlib;
+`composite_density.py`, `effective_atomic_number.py` and `lab_mass_recipe.py` need pandas;
+the other scripts directly in `analysis/` need only the standard library.
+`pip install -r requirements.txt` installs these three packages together with pillow and
+scipy, which only the `figures/v1.5.0` scripts use, and openpyxl, which the two Excel
+scripts in `analysis/original_april_2026` use:
 
 ```bash
 python3 analysis/verify_phase2_spectra.py          # every Phase 2 count from the spectra
@@ -396,14 +442,23 @@ cases and reports the photopeak windows, before committing to the full campaign:
 
 ```bash
 python3 quick_check_phase2.py          # four short cases
-python3 run_phase2.py                  # 996 runs: 990 at the six original energies, 6 air baselines
-python3 run_phase2_added_energies.py   # 664 runs: 660 at the four added energies, 4 air baselines
+python3 run_phase2.py                  # 996 runs: 990 at the six original energies, 6 air-disc runs
+python3 run_phase2_added_energies.py   # 664 runs: 660 at the four added energies, 4 air-disc runs
 ```
 
 The 33 materials of each Phase 2 campaign include G4_Pb and G4_W, so the calibration runs
 are part of these totals. `run_phase2_added_energies.py` is copied from `added_energies/`
 by hand. `run_phase1.py` and `run_phase2.py` overwrite their results file; every other
 driver refuses to start if its results file already exists.
+
+The one-run checks made before the added-energy campaigns can be repeated from a build
+directory. In Phase 1, copy a macro from `added_energies/` there and run, for example,
+`./shielding smoke_Ti3C2O2_30Wt_2mm_80.9979keV.mac`, which prints the number of primaries
+fired and the surviving count. In Phase 2, copy
+`added_energies/run_phase2_added_energies.py` and `added_energies/smoke_phase2.py` there
+and run `python3 smoke_phase2.py`; it runs one case through the driver's own code and
+leaves only `smoke_spectra/` and `smoke_geant4.log`. The logs of the original checks are
+in `data/phase1_added/logs/` and `data/phase2_added/logs/`.
 
 ## Environment
 
@@ -450,18 +505,23 @@ Phase 2, I0 is the photopeak integral from an air-disc reference run at the same
 
 ## Citation
 
-If you use this code or these datasets, please cite the associated manuscript. See
-`CITATION.cff`.
+If you use this code or these datasets, please cite release v2.0.1 by its DOI below, and
+the associated manuscript once it is published. `CITATION.cff` gives the citation details.
 
 Every release is archived on Zenodo. The concept DOI
 [10.5281/zenodo.23406292](https://doi.org/10.5281/zenodo.23406292) always resolves to the
-latest version. Release v2.0.1 is the ten-energy deposit described in the manuscript. Release
-v2.0.0, the same deposit before the caption and legend corrections listed in the Zenodo record,
-is [10.5281/zenodo.25625740](https://doi.org/10.5281/zenodo.25625740), and release v1.5.0, the
-six-energy deposit, is [10.5281/zenodo.24348894](https://doi.org/10.5281/zenodo.24348894).
+latest version. Release v2.0.1, the ten-energy deposit described in the manuscript, is
+[10.5281/zenodo.25637447](https://doi.org/10.5281/zenodo.25637447). Release v2.0.0, the
+same deposit before the corrections listed in the Zenodo record of v2.0.1, is
+[10.5281/zenodo.25625740](https://doi.org/10.5281/zenodo.25625740), and release v1.5.0,
+the six-energy deposit, is
+[10.5281/zenodo.24348894](https://doi.org/10.5281/zenodo.24348894).
 
 ## Licence
 
 The code, datasets, tables and figures in this repository are released under the MIT
-licence; see `LICENSE`. The NIST/XCOM values in `data/reference/` come from the NIST XCOM
-database, a work of the US Government, and are included for comparison.
+licence; see `LICENSE`. The NIST/XCOM values in `data/reference/` were generated with the
+NIST XCOM photon cross-section database (Berger et al., version 1.5, NIST Standard
+Reference Database 8, [10.18434/T48G6X](https://doi.org/10.18434/T48G6X)), or computed
+from its output, and are included for comparison only; they are not covered by the MIT
+licence.

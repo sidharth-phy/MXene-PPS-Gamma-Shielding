@@ -24,13 +24,18 @@ Python process. A line starting `PROBLEM` in the output means that figure must n
 | `tenE_data.py` | reads the datasets and computes the coefficients, the mean over the five thicknesses of ln(I0/I)/x |
 | `tenE_style.py`, `tenE_check.py` | type sizes, and the layout check each figure prints |
 
-The scripts need numpy and matplotlib. Drawn with Python 3.13, matplotlib 3.11.2 and numpy
-2.5.3 on Linux, the PDFs come out byte for byte the same as the submitted ones. On another
-system the placing of text on the pixel grid can differ slightly; the plotted values do not
+The scripts need numpy and matplotlib. Drawn with Python 3.13, matplotlib 3.11.2, numpy
+2.5.3 and fonttools 4.67.0 on Linux, the PDFs of Figs 2 to 8 come out byte for byte the
+same as the submitted ones; matplotlib embeds the fonts with fonttools, and another
+fonttools version can change the bytes of every PDF. Fig. 1 and the PNG files can still
+differ slightly, by a pixel or two in size or in where text falls, since the placing of
+text on the pixel grid can differ between builds of matplotlib; the plotted values do not
 depend on the machine.
 
-`fig8_litcomp.py` prints a self-check of four values against Table 5; one reference value
-there (pure PPS at 356 keV) was corrected from 0.1041 to 0.1040 to match the table; that correction did not change the figure. In release v2.0.1 the
-legend entry for Mahmoud et al. (2018) became "PbO (bulk)/HDPE", as in Table 5.
+`fig8_litcomp.py` prints a self-check of the eight Phase 1 values in Table 5, for pure PPS
+and 30 wt % Ti3C2O2/PPS at four energies. One reference value in that check, pure PPS at
+356 keV, was corrected from 0.1041 to 0.1040 to match the table; the correction did not
+change the figure. In release v2.0.1 the legend entry for Mahmoud et al. (2018) became
+"PbO (bulk)/HDPE", as in Table 5.
 
 `v1.5.0/` holds the scripts of the earlier fifteen-figure arrangement; see its README.

@@ -1,12 +1,23 @@
-Note added in v2.0.0: these are the scripts of the fifteen-figure arrangement of
-release v1.5.0, moved from `figures/` to `figures/v1.5.0/`. Each script that reads the
-data now sets its repository root one folder further up, and seven comments in
-`superseded/fig_hvl_rpe.py` and `superseded/fig_summary.py` that described past edits were
-removed or reworded; nothing else changed, and the figures they draw are byte for byte the same as before the move (the PDFs once the
-creation and modification dates are set aside). Where the text below says
-`figures/<script>.py`, read `figures/v1.5.0/<script>.py`, and run `render_all.py` as
+Note added in v2.0.0: these are the scripts of the fifteen-figure arrangement of release
+v1.5.0, moved from `figures/` to `figures/v1.5.0/`. `render_all.py` and the six scripts
+that draw the data figures now set their repository root one folder further up, and seven
+comments in `superseded/fig_hvl_rpe.py` and `superseded/fig_summary.py` that described
+past edits were removed or reworded; nothing else changed, and the figures they draw are
+byte for byte the same as before the move (the PDFs once the creation and modification
+dates are set aside). Where the text below says `figures/<script>.py`, read
+`figures/v1.5.0/<script>.py`, and run `render_all.py` as
 `python3 ../figures/v1.5.0/render_all.py` from a `build/` folder. The figures of the
-ten-energy manuscript are drawn by the scripts one folder up.
+ten-energy manuscript are drawn by the scripts one folder up. Section, figure and table
+numbers below are those of the v1.5.0 manuscript.
+
+The default input paths of the three scripts in `superseded/` do not reach the repository
+root, and did not in v1.5.0 either, so with no arguments `fig_summary.py` and
+`fig_hvl_rpe.py` stop with a FileNotFoundError and `fig_spectra.py` draws nothing. Give
+the input explicitly; from a `build/` folder at the top of the repository:
+
+    python3 ../figures/v1.5.0/superseded/fig_summary.py ../data/phase2/Phase2_Data_Validated.txt
+    python3 ../figures/v1.5.0/superseded/fig_hvl_rpe.py ../data/phase2/Phase2_Data_Validated.txt
+    python3 ../figures/v1.5.0/superseded/fig_spectra.py ../data/phase2/spectra
 
 # Figure scripts
 

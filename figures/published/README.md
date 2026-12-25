@@ -6,11 +6,12 @@ scripts in `figures/` draw them again from the deposited data:
 
     python3 figures/render_all_final.py figures_out
 
-The scripts reproduce every file here byte for byte, except `sections.png`, which they
-reproduce pixel for pixel. The script saves that image with a fully opaque alpha channel
-and a text and resolution note, while the published copy is plain RGB without them, so the
-colours of every pixel agree but the bytes do not. The scripts write the manuscript figures
-under the names given in the "Written as" column.
+On the machine that drew them, the scripts reproduce every file here byte for byte, except
+`sections.png`, which they reproduce pixel for pixel. The script saves that image with a
+fully opaque alpha channel and a text and resolution note, while the published copy is
+plain RGB without them, so the colours of every pixel agree but the bytes do not. The
+scripts write the manuscript figures under the names given in the "Written as" column.
+Elsewhere the result depends on the package versions; see `figures/README.md`.
 
 ## Manuscript
 
@@ -19,7 +20,7 @@ under the names given in the "Written as" column.
 | `fig1.pdf` | Fig. 1, layer structure of Ti3C2O2 | `fig1_fig2_schematics.py` | `Fig1_structure.pdf` | 3d754508efba0f6cbfe147a3d57be351 |
 | `fig2.pdf` | Fig. 2, Phase 1 and Phase 2 geometries | `fig1_fig2_schematics.py` | `Fig2_geometry.pdf` | bc2e3d29a438cbe242d7c60e9d8937c3 |
 | `fig3.pdf` | Fig. 3, Phase 1 Beer-Lambert series | `fig3_series.py` | `Fig3_series_ten_energies.pdf` | d8e32baadbf39ccf50da8eee3b097cc2 |
-| `fig4.pdf` | Fig. 4, Phase 2 against Phase 1 | `fig4_replica.py` | `Fig4_replica_ten_energies.pdf` | 3318cae7e1b489da42d614cc189d4ae8 |
+| `fig4.pdf` | Fig. 4, Phase 2 against NIST/XCOM and against Phase 1 | `fig4_replica.py` | `Fig4_replica_ten_energies.pdf` | 3318cae7e1b489da42d614cc189d4ae8 |
 | `fig5.pdf` | Fig. 5, Phase 2 figures of merit | `fig5_merit.py` | `Fig5_merit_ten_energies.pdf` | 1b31ad8e387801b0e03300551f8cb2d2 |
 | `fig6.pdf` | Fig. 6, coefficient against loading | `fig6_loading.py` | `Fig6_loading_ten_energies.pdf` | ed92272f7339e5d722c8781d29efd91b |
 | `fig7.pdf` | Fig. 7, effective atomic number and the increase over pure PPS | `fig7_zeff.py` | `Fig7_zeff_ten_energies.pdf` | e9a824643818a7873e4cc77afbbc193c |
