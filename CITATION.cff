@@ -11,7 +11,8 @@ abstract: >-
 authors:
   - family-names: Suresh
     given-names: Sidharth
-version: 2.0.0
+    affiliation: Department of Physics, Sardar Vallabhbhai National Institute of Technology, Surat, India
+version: 2.0.1
 date-released: 2026-12-25
 identifiers:
   - type: doi

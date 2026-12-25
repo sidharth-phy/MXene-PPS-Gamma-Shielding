@@ -50,7 +50,7 @@ are rounded only in table heads and figure labels.
 | Production runs | 930 + 620 = 1,550 | 930 + 620 = 1,550 |
 | Calibration runs (G4_Pb, G4_W) | 60 + 40 = 100 | 60 + 40 = 100 |
 | Control runs (TiC, TiO2 at 30 wt %) | 60 + 40 = 100 | not applicable |
-| Air baselines | not required | 6 + 4 = 10 |
+| Reference (air-disc) runs | not required | 6 + 4 = 10 |
 | Total | 1,750 | 1,660 |
 
 In each sum the first number is the six original energies and the second the four
@@ -62,7 +62,7 @@ added energies. Grand total 3,410 runs. The Phase 1 control runs sit outside the
 ```
 phase1-narrow-beam/     Geant4 application for the ideal narrow-beam geometry
   added_energies/       run drivers for the four added energies
-phase2-digital-twin/    Geant4 application for the modelled laboratory geometry
+phase2-digital-twin/    Geant4 application for the modelled laboratory geometry (the laboratory replica)
   added_energies/       run driver and smoke test for the four added energies
 analysis/               material properties, comparison with NIST/XCOM, checks, tables
   original_april_2026/  the working scripts printed in the Supplementary Material
@@ -123,10 +123,32 @@ dimensions given above and in the manuscript, and every Phase 2 run used them. N
 has changed since release v1.5.0, which ran the added energies, so the comments are left as
 they stand.
 
+The folder name `phase2-digital-twin` and the CMake project names `ShieldingTwin` (Phase 1)
+and `ShieldingExactTwin` (Phase 2), the second of which also appears in the header lines of
+the Phase 2 datasets, are working names from an early stage. The manuscript calls the Phase 2 geometry the laboratory
+replica; it is a model only, and no physical apparatus exists.
+
+Some other comments in the Phase 2 code are older than the manuscript and are left as they
+were run. The constant `NIST_A` = 2.06 keV^0.5 in `run_phase2.py`,
+`added_energies/run_phase2_added_energies.py` and `quick_check_phase2.py` is the resolution
+coefficient of Eq. (3) of the manuscript; its name does not mean that it comes from NIST. The
+comments in the two run drivers and in `src/EventAction.cc` that call the 2.06 sqrt(E) rule
+validated, realistic for NaI or a Saint-Gobain value do not describe a check made in this
+work. The manuscript treats it as an assumed resolution, wider than real 3" x 3" detectors
+at 59.5 keV and slightly wider at 662 keV (Section S5.4 of the Supplementary Material); the
+8.0 % FWHM at 662 keV quoted there is 2.06 sqrt(662)/662. The comment in `shielding.cc` that
+the Livermore data are validated down to 250 eV is out of date; the manuscript gives 100 eV,
+the lowest energy of the G4EMLOW tables. The 95.4 % in the window comment of
+`run_phase2_added_energies.py` is the +/- 2 sigma fraction of a Gaussian, 95.45 %, rounded down; the window actually summed
+holds 95.46 to 96.15 %, as stated below. In `quick_check_phase2.py`, "Phase 1 validated"
+means the Phase 1 value that agrees with NIST/XCOM, and "real lab conditions" means the
+modelled laboratory geometry. The word "Validated" in the name and header of
+`Phase2_Data_Validated.txt` refers to the checks of the derived columns, not to a measurement.
+
 `src/EventAction.cc` accumulates energy deposited in the crystal and applies Gaussian
 broadening with FWHM = 2.06 sqrt(E) keV. `src/RunAction.cc` writes a 1 keV-per-bin
 spectrum from 0 to 1500 keV (1,500 bins). `run_phase2.py` integrates each spectrum over a
-+/- 2 sigma window about the photopeak and divides by the air-baseline count for that
++/- 2 sigma window about the photopeak and divides by the air-disc reference count for that
 energy. It sums bins int(E - 2 sigma) to int(E + 2 sigma), and bin i holds pulse heights
 from i to i + 1 keV, so the window edges are rounded outwards to whole bins: the sum always
 contains E +/- 2 sigma and holds 95.46 to 96.15 % of the Gaussian area, against 95.45 % for
@@ -156,7 +178,13 @@ axis, adopted for computational economy. No primary strikes the collimator body.
 Supplementary Material (Section S12). Their code is as it was run; the comments and the
 wording of the progress messages were shortened for print, exactly as in the listings, and
 the original local file paths are kept. They are a record of how the first analysis was
-done; the scripts above are the ones that reproduce the reported numbers.
+done; the scripts above are the ones that reproduce the reported numbers. Three of them
+expect inputs laid out as on the original machine: `Final_code_summation.py` reads an Excel
+copy of `data/phase2/Phase2_Data_Validated.txt`, which is not deposited, and `masterscript.py`
+and `spectra_plotting.py` look for the spectra in one folder per energy, whereas
+`data/phase2/spectra/` holds them all in one folder. To run them, the local paths at the top of
+each script must be changed, the text file converted to an .xlsx sheet with one column per
+field, and each energy folder made a link to `data/phase2/spectra/`.
 
 `composite_density.py` takes filler densities of Pb 11.34, BaSO4 4.50, W 19.25, Bi2O3 8.90
 and Ti3C2O2 5.44 g/cm3, with PPS at 1.35 g/cm3, and TiC 4.93 and TiO2 4.23 g/cm3 for the
@@ -263,7 +291,9 @@ of. `phase2_added/` holds the 660-row dataset for the added energies,
 `Phase2_AddedEnergies_Coefficients_vs_Phase1.csv` with the Phase 1 and Phase 2 coefficients
 at those energies and the difference between them, the run logs and `provenance.txt`.
 The `~/` paths in the two `provenance.txt` files are on the machine that ran the
-campaigns; nothing in this repository depends on them.
+campaigns; nothing in this repository depends on them. Those files were written when the runs
+were made, so "the release cited in the manuscript" in `data/phase1_added/provenance.txt` means v1.5.0, the release cited at
+that time.
 
 `phase2/spectra/` holds all 996 six-energy spectrum CSVs (990 production runs and six air
 baselines) and `phase2_added/spectra/` all 664 added-energy ones (660 and four). Each file
@@ -305,7 +335,9 @@ file reappear unchanged, and that every six-energy average agrees with the value
 
 From the repository root, with Python 3 (numpy and matplotlib for the figures only;
 `composite_density.py`, `effective_atomic_number.py` and `lab_mass_recipe.py` also need
-pandas, and `pip install -r requirements.txt` installs all three):
+pandas, and `pip install -r requirements.txt` installs these three along with pillow and scipy,
+which only the `figures/v1.5.0` scripts use, and openpyxl for the two Excel scripts in
+`analysis/original_april_2026`):
 
 ```bash
 python3 analysis/verify_phase2_spectra.py          # every Phase 2 count from the spectra
@@ -411,7 +443,7 @@ lowest energies. There the coefficient comes from the 2 mm run alone, and G4_W a
 materials are not part of the 31-composite results.
 
 In Phase 1, I0 is the number of primaries fired and carries no counting uncertainty. In
-Phase 2, I0 is the photopeak integral from an air-disc baseline run at the same energy:
+Phase 2, I0 is the photopeak integral from an air-disc reference run at the same energy:
 8,271,445 at 59.5 keV, 8,826,325 at 80.9979 keV, 9,203,626 at 122.06065 keV, 9,158,583 at
 241.997 keV, 8,392,067 at 356 keV, 6,913,935 at 511 keV, 5,828,808 at 662 keV, 4,928,605 at
 834.848 keV, 3,835,531 at 1173 keV and 3,487,416 at 1332 keV.
@@ -423,8 +455,9 @@ If you use this code or these datasets, please cite the associated manuscript. S
 
 Every release is archived on Zenodo. The concept DOI
 [10.5281/zenodo.23406292](https://doi.org/10.5281/zenodo.23406292) always resolves to the
-latest version. Release v2.0.0, the ten-energy deposit described in the manuscript, is
-[10.5281/zenodo.25625740](https://doi.org/10.5281/zenodo.25625740), and release v1.5.0, the
+latest version. Release v2.0.1 is the ten-energy deposit described in the manuscript. Release
+v2.0.0, the same deposit before the caption and legend corrections listed in the Zenodo record,
+is [10.5281/zenodo.25625740](https://doi.org/10.5281/zenodo.25625740), and release v1.5.0, the
 six-energy deposit, is [10.5281/zenodo.24348894](https://doi.org/10.5281/zenodo.24348894).
 
 ## Licence

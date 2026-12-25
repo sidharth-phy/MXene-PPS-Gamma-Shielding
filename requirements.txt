@@ -10,8 +10,10 @@ pandas>=1.3
 pillow>=9.0
 # figures/v1.5.0/check_fig.py only
 scipy>=1.7
+# analysis/original_april_2026: Final_code_summation.py reads and masterscript.py writes .xlsx files
+openpyxl>=3.0
 
-# The v2.0.0 figures were rendered with
+# The v2.0.0 and v2.0.1 figures were rendered with
 #   Python 3.13.18, matplotlib 3.11.2, numpy 2.5.3
 # The v1.5.0 artwork was rendered with
 #   Python 3.13.18, matplotlib 3.11.2, numpy 2.5.3, pandas 3.0.5,

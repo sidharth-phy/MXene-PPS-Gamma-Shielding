@@ -23,7 +23,7 @@ under the names given in the "Written as" column.
 | `fig5.pdf` | Fig. 5, Phase 2 figures of merit | `fig5_merit.py` | `Fig5_merit_ten_energies.pdf` | 1b31ad8e387801b0e03300551f8cb2d2 |
 | `fig6.pdf` | Fig. 6, coefficient against loading | `fig6_loading.py` | `Fig6_loading_ten_energies.pdf` | ed92272f7339e5d722c8781d29efd91b |
 | `fig7.pdf` | Fig. 7, effective atomic number and the increase over pure PPS | `fig7_zeff.py` | `Fig7_zeff_ten_energies.pdf` | e9a824643818a7873e4cc77afbbc193c |
-| `fig8.pdf` | Fig. 8, comparison with the literature | `fig8_litcomp.py` | `Fig8_litcomp_ten_energies.pdf` | 3505d16a72736fc97ab569c8aa69d8a8 |
+| `fig8.pdf` | Fig. 8, comparison with the literature | `fig8_litcomp.py` | `Fig8_litcomp_ten_energies.pdf` | 7bfda54b2f97ef4d53fd3d29658a2b22 |
 
 Figs 3 to 8 are run by `render_ten_energy_figures.py`.
 

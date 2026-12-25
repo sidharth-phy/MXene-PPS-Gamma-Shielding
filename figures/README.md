@@ -30,7 +30,7 @@ system the placing of text on the pixel grid can differ slightly; the plotted va
 depend on the machine.
 
 `fig8_litcomp.py` prints a self-check of four values against Table 5; one reference value
-there (pure PPS at 356 keV) was corrected from 0.1041 to 0.1040 to match the table. The
-figure itself is unchanged.
+there (pure PPS at 356 keV) was corrected from 0.1041 to 0.1040 to match the table; that correction did not change the figure. In release v2.0.1 the
+legend entry for Mahmoud et al. (2018) became "PbO (bulk)/HDPE", as in Table 5.
 
 `v1.5.0/` holds the scripts of the earlier fifteen-figure arrangement; see its README.
