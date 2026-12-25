@@ -18,7 +18,7 @@ Python process. A line starting `PROBLEM` in the output means that figure must n
 | `fig4_replica.py` | Fig. 4, Phase 2 against NIST/XCOM and against Phase 1 |
 | `fig5_merit.py` | Fig. 5, Phase 2 figures of merit |
 | `fig6_loading.py` | Fig. 6, Phase 2 coefficient against filler loading |
-| `fig7_zeff.py` | Fig. 7, effective atomic number and MXene enhancement |
+| `fig7_zeff.py` | Fig. 7, effective atomic number and the increase of the MXene composite over pure PPS |
 | `fig8_litcomp.py` | Fig. 8, comparison with published composites |
 | `supp_figures.py` | Fig. S1 (from the v1.5.0 `fig4.py`, unchanged), the per-energy series figures and the transmitted spectra |
 | `tenE_data.py` | reads the datasets and computes the coefficients, the mean over the five thicknesses of ln(I0/I)/x |

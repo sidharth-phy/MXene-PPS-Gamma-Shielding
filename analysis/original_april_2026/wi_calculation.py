@@ -36,7 +36,7 @@ for filler, f_elements in elements.items():
         for el, frac in f_elements.items():
             comp_fracs[el] = comp_fracs.get(el, 0) + (w_f * frac)
             
-        # Format the output for easy reading/copying into Geant4
+        # Output in a form that can be copied into Geant4
         frac_str = " | ".join([f"{el}: {val:.4f}" for el, val in comp_fracs.items()])
         print(f"{wt:2d}% wt ->  {frac_str}")
         

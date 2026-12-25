@@ -110,7 +110,7 @@ labels = {
 # ==========================================
 if err_col:
     print("Generating Canvas 1: Validation Error...")
-    # FIX APPLIED: .abs() forces all negative deviations to be positive magnitudes
+    # .abs() plots every deviation as a positive magnitude
     df['Error_Numeric'] = pd.to_numeric(df[err_col], errors='coerce').abs()
     df_top = df[df['Wt%'].isin([0, 30])].copy()
     
@@ -133,7 +133,7 @@ if err_col:
     ax1.set_xticklabels(tick_labels(energies), rotation=45, ha='right', fontsize=13)
     ax1.axhline(y=5, color='red', linestyle='--', alpha=0.7, label='5% Phase 1 criterion, shown for scale only')
     ax1.grid(axis='y', linestyle='--', alpha=0.5)
-    ax1.set_ylim(0, 6) # Give breathing room above the 5% line
+    ax1.set_ylim(0, 6)
     _h, _l = ax1.get_legend_handles_labels()
     _order = [_l.index('5% Phase 1 criterion, shown for scale only')] + [_l.index(bar_labels[m]) for m in materials]
     ax1.legend([_h[i] for i in _order], [_l[i] for i in _order],

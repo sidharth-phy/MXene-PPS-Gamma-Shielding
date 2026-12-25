@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Fig. 7: (a) effective atomic number of the formulations from Mayneord's
 power law (m = 2.94), a compositional parameter that enters no attenuation
-calculation; (b) enhancement of the Phase 2 linear attenuation coefficient of
+calculation; (b) percentage increase of the Phase 2 linear attenuation coefficient of
 Ti3C2O2/PPS over the unfilled matrix, 100 (mu - mu_PPS) / mu_PPS, by loading
 and photon energy (ten energies).
 
@@ -80,11 +80,11 @@ def main():
     b.xaxis.set_minor_locator(FixedLocator(E))
     b.xaxis.set_minor_formatter(NullFormatter())
     b.set_xlabel('Energy (keV)')
-    b.set_ylabel('Enhancement over pure PPS (%)')
+    b.set_ylabel('Increase over pure PPS (%)')
     b.set_ylim(0, None)
     lo, hi = b.get_ylim()
     b.set_ylim(0, hi * 1.05)
-    b.set_title('(b) Ti$_3$C$_2$O$_2$/PPS enhancement (Phase 2)', pad=3)
+    b.set_title('(b) Ti$_3$C$_2$O$_2$/PPS increase (Phase 2)', pad=3)
     b.grid(True, which='major', alpha=0.3)
 
     for ax, ncol, title in ((a, 3, None), (b, 3, 'Filler loading')):

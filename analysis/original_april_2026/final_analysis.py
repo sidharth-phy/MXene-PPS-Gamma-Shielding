@@ -2,7 +2,7 @@ import math
 import csv
 import os
 
-# --- 1. PRE-LOADED DENSITIES (From your Parameters.tex) ---
+# --- 1. Densities (from Parameters.tex) ---
 densities = {
     "PPS_0Wt": 1.3500,
     "Pb": { 5: 1.4122, 10: 1.4804, 15: 1.5556, 20: 1.6387, 25: 1.7313, 30: 1.8350 },
@@ -19,7 +19,7 @@ def get_density(mat_name):
     wt = int(parts[1].replace("Wt", ""))
     return densities[filler][wt]
 
-# --- 2. PARSE THE PERFECT NIST TEXT FILE ---
+# --- 2. Read the NIST/XCOM text file ---
 def load_nist_data(filepath):
     nist_dict = {} # Key: (Material, Energy_keV), Value: Target Mu (cm-1)
     current_mat = None
@@ -51,12 +51,12 @@ def load_nist_data(filepath):
                     continue
     return nist_dict
 
-# --- 3. COMPARE GEANT4 VS NIST ---
+# --- 3. Compare Geant4 with NIST ---
 def analyze_results(geant4_file, nist_dict, output_csv):
     results = []
     
     if not os.path.exists(geant4_file):
-        print(f"[!] Simulation file {geant4_file} not found yet. Run this after Geant4 finishes!")
+        print(f"[!] Simulation file {geant4_file} not found. Run this after Geant4 has finished.")
         return
 
     with open(geant4_file, 'r') as f:
@@ -104,16 +104,16 @@ def analyze_results(geant4_file, nist_dict, output_csv):
                 except ValueError:
                     continue
 
-    # --- 4. EXPORT TO CSV ---
+    # --- 4. Write the CSV ---
     headers = ["Energy (keV)", "Material", "Thickness (mm)", "I_0 (Fired)", "Simulated I", "Theoretical NIST I", "Simulated LAC (cm-1)", "NIST LAC (cm-1)", "Error (%)"]
     with open(output_csv, mode='w', newline='') as file:
         writer = csv.DictWriter(file, fieldnames=headers)
         writer.writeheader()
         writer.writerows(results)
         
-    print(f"\n✅ Analysis complete! 📊 Results saved to: {output_csv}")
+    print(f"\nDone. Results saved to: {output_csv}")
 
-# --- RUN DIRECTORY ---
+# --- Run folder ---
 if __name__ == "__main__":
     nist_data = load_nist_data("NIST Updated Values.txt")
     analyze_results("Phase1_Master_Dataset.txt", nist_data, "Final_Publication_Data.csv")

@@ -5,18 +5,18 @@ import os
 from matplotlib.lines import Line2D
 
 # ==========================================
-# 1. SMART DATA LOADING (.xlsx)
+# 1. Load the .xlsx data
 # ==========================================
 filepath = r"C:\Users\user.LAPTOP-E0C2TMGH\OneDrive\Desktop\Result of Project\Phase 2\Derived Results\Phase2_Data_Validated.xlsx"
 base_dir = os.path.dirname(filepath)
-print("Loading Excel Dataset and bypassing title rows...")
+print("Loading the Excel data and skipping the title rows...")
 
 # Read without headers first to find the true header row
 df_raw = pd.read_excel(filepath, header=None)
 
 header_idx = 0
 for i, row in df_raw.iterrows():
-    # Look for the row that actually contains our core columns
+    # Find the row that holds the column names
     row_str = str(row.values).replace(' ', '')
     if 'Energy(keV)' in row_str and 'Material' in row_str:
         header_idx = i
@@ -27,9 +27,9 @@ df = pd.read_excel(filepath, skiprows=header_idx)
 df.columns = [str(col).strip() for col in df.columns]
 
 # ==========================================
-# 2. DYNAMIC COLUMN MAPPING (Handles Superscripts)
+# 2. Column lookup (names may contain superscripts)
 # ==========================================
-# We use 'next' to find the column that *contains* the keyword, bypassing superscript issues
+# Match columns by keyword so that superscripts in the names do not matter
 energy_col = 'Energy(keV)'
 mat_col = 'Material'
 lac_col = next((c for c in df.columns if 'AvgLinAttCoeff' in c), None)
@@ -43,7 +43,7 @@ df[lac_col] = pd.to_numeric(df[lac_col], errors='coerce')
 df = df.dropna(subset=[energy_col, lac_col])
 
 # ==========================================
-# 3. FILTERING & MATERIAL MAPPING
+# 3. Filtering and material names
 # ==========================================
 def get_base_mat(m):
     m_str = str(m)
@@ -66,7 +66,7 @@ df = df[df['Wt%'] >= 0].copy()
 
 energies = sorted(df[energy_col].unique())
 
-# Formatting Setup
+# Plot formatting
 materials = ['PPS', 'Ti3C2O2', 'Pb', 'W', 'BaSO4', 'Bi2O3']
 colors = {'PPS': 'orange', 'Ti3C2O2': 'blue', 'Pb': 'black', 'W': 'red', 'BaSO4': 'green', 'Bi2O3': 'purple'}
 labels = {
@@ -79,11 +79,11 @@ labels = {
 }
 
 # ==========================================
-# CANVAS 1: VALIDATION ERROR BAR CHART
+# Figure 1: deviation from NIST, bar chart
 # ==========================================
 if err_col:
-    print("Generating Canvas 1: Validation Error...")
-    # FIX APPLIED: .abs() forces all negative deviations to be positive magnitudes
+    print("Figure 1: deviation from NIST...")
+    # .abs() plots the size of each deviation
     df['Error_Numeric'] = pd.to_numeric(df[err_col], errors='coerce').abs()
     df_top = df[df['Wt%'].isin([0, 30])].copy()
     
@@ -106,7 +106,7 @@ if err_col:
     ax1.set_xticklabels(energies, rotation=45, ha='right', fontsize=13)
     ax1.axhline(y=5, color='red', linestyle='--', alpha=0.7, label='5% Acceptable Threshold')
     ax1.grid(axis='y', linestyle='--', alpha=0.5)
-    ax1.set_ylim(0, 6) # Give breathing room above the 5% line
+    ax1.set_ylim(0, 6) # Space above the 5 % line
     ax1.legend(loc='upper right', fontsize=12)
     
     save_path_1 = os.path.join(base_dir, "Validation_Error_BarChart.png")
@@ -114,14 +114,14 @@ if err_col:
     plt.close(fig1)
 
 # ==========================================
-# CANVAS 2: GEOMETRY OVERLAY (Sim vs NIST)
+# Figure 2: simulation against NIST
 # ==========================================
 if nist_col:
-    print("Generating Canvas 2: NIST Overlay...")
+    print("Figure 2: comparison with NIST...")
     fig2, ax2 = plt.subplots(figsize=(12, 8))
     fig2.suptitle('Digital Twin Overlay: Simulated vs Theoretical (NIST) LAC', fontsize=22, fontweight='bold', y=0.95)
     
-    # Plot for Pure PPS and 30Wt% Lead as representative extremes
+    # Pure PPS and 30 wt % lead, the two extremes
     for mat in ['PPS', 'Pb']:
         wt = 0 if mat == 'PPS' else 30
         df_m = df[(df['BaseMat'] == mat) & (df['Wt%'] == wt)].sort_values(energy_col)
@@ -147,9 +147,9 @@ if nist_col:
     plt.close(fig2)
 
 # ==========================================
-# CANVAS 3: MXENE ENHANCEMENT FACTOR
+# Figure 3: MXene enhancement factor
 # ==========================================
-print("Generating Canvas 3: MXene Enhancement...")
+print("Figure 3: MXene enhancement...")
 fig3, ax3 = plt.subplots(figsize=(12, 8))
 fig3.suptitle('Ti₃C₂O₂ MXene Enhancement Factor over Pure PPS', fontsize=22, fontweight='bold', y=0.95)
 
@@ -166,7 +166,7 @@ for idx, wt in enumerate(mxene_wts):
         
         ax3.plot(df_calc.index, df_calc['Enhancement(%)'], marker='^', color=blues[idx], linewidth=2.5, markersize=8, label=f'{wt} Wt% MXene')
 
-# Format the visual formula box and place it top-center where lines are clear
+# Formula box, top centre, clear of the lines
 formula_text = r"Enhancement (%) = $\left[ \frac{LAC_{MXene} - LAC_{PPS}}{LAC_{PPS}} \right] \times 100$"
 ax3.text(0.50, 0.85, formula_text, transform=ax3.transAxes, fontsize=16, ha='center', va='center',
          bbox=dict(boxstyle="round,pad=0.6", facecolor='#f8f9fa', edgecolor='black', alpha=0.9))
@@ -185,9 +185,9 @@ plt.savefig(save_path_3, dpi=300, bbox_inches='tight')
 plt.close(fig3)
 
 # ==========================================
-# CANVAS 4: EFFECTIVE ATOMIC NUMBER (Z_eff)
+# Figure 4: effective atomic number (Z_eff)
 # ==========================================
-print("Generating Canvas 4: Effective Atomic Number (Static from LaTeX)...")
+print("Figure 4: effective atomic number (values typed in)...")
 zeff_data = {
     'Pb': [10.8788, 27.7151, 34.8353, 39.9993, 44.2108, 47.8438, 51.0837],
     'BaSO4': [10.8788, 17.2342, 20.8555, 23.5832, 25.8359, 27.7868, 29.5266],
@@ -218,4 +218,4 @@ save_path_4 = os.path.join(base_dir, "Z_eff_vs_Weight.png")
 plt.savefig(save_path_4, dpi=300, bbox_inches='tight')
 plt.close(fig4)
 
-print("Success! All 4 final manuscript figures have been generated and saved.")
+print("Done: 4 figures saved.")

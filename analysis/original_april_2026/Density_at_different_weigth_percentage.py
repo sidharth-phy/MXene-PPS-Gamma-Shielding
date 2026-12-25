@@ -2,7 +2,7 @@ import pandas as pd
 import math
 
 # ==========================================
-# 1. DEFINE CONSTANTS & MATERIAL PROPERTIES
+# 1. Constants and material properties
 # ==========================================
 rho_pps = 1.35  # Density of pure PPS matrix (g/cm³)
 
@@ -26,46 +26,46 @@ volume_cm3 = math.pi * (radius_cm**2) * thickness_cm
 # Filler weight percentages to simulate (0% to 30%)
 wt_percents = [0, 5, 10, 15, 20, 25, 30]
 
-# Dictionaries to store our generated columns
+# Columns of results, one per filler
 composite_densities = {'Wt %': wt_percents}
 total_masses = {'Wt %': wt_percents}
 
 # ==========================================
-# 2. STEP-BY-STEP CALCULATIONS
+# 2. Calculations
 # ==========================================
 for filler, rho_f in densities_filler.items():
     density_col = []
     mass_col = []
     
     for wt in wt_percents:
-        # Step A: Convert weight percentage to mathematical fractions
+        # Step A: weight percentage to weight fractions
         w_f = wt / 100.0        # Fraction of filler
         w_m = 1.0 - w_f         # Fraction of PPS matrix
         
-        # Step B: Calculate theoretical composite density (Inverse Rule of Mixtures)
+        # Step B: composite density from the inverse rule of mixtures
         term_filler = w_f / rho_f
         term_matrix = w_m / rho_pps
         rho_c = 1.0 / (term_filler + term_matrix)
         
-        # Step C: Calculate the total mass required to mold the physical disc
+        # Step C: total mass of one disc
         total_mass = rho_c * volume_cm3
         
-        # Save rounded results to the column lists
+        # Store rounded values
         density_col.append(round(rho_c, 4))
         mass_col.append(round(total_mass, 4))
         
-    # Assign completed columns to the dictionaries
+    # Add the finished columns
     composite_densities[f"Composite w/ {filler}"] = density_col
     total_masses[f"Mass w/ {filler}"] = mass_col
 
 # ==========================================
-# 3. DISPLAY RESULTS CLEARLY
+# 3. Output
 # ==========================================
 df_density = pd.DataFrame(composite_densities)
 df_mass = pd.DataFrame(total_masses)
 
 print("=== COMPOSITE BULK DENSITIES (g/cm³) ===")
-print("Note: The 0 Wt % row represents pure PPS. Therefore, all columns correctly read 1.35 g/cm³.")
+print("Note: the 0 wt % row is pure PPS, so every column reads 1.35 g/cm³.")
 print("-" * 80)
 print(df_density.to_string(index=False))
 print("\n")

@@ -23,3 +23,6 @@ Validation_Error_BarChart.png
 NIST_Overlay_Plot.png
 MXene_Enhancement_Factor.png
 Z_eff_vs_Weight.png
+combined_out/
+phase1_ten_energies.csv
+phase1_summary.csv

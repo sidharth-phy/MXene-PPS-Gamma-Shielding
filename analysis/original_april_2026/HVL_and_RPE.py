@@ -5,11 +5,11 @@ import os
 from matplotlib.lines import Line2D
 
 # ==========================================
-# 1. BULLETPROOF DATA LOADING
+# 1. Load the data
 # ==========================================
 filepath = r"C:\Users\user.LAPTOP-E0C2TMGH\OneDrive\Desktop\Result of Project\Phase 2\Derived Results\Phase2_Data_Validated.txt"
 base_dir = os.path.dirname(filepath)
-print("Loading Validated Master Dataset and integrating exact LaTeX densities...")
+print("Loading data and densities...")
 
 with open(filepath, 'r', encoding='utf-8') as f:
     lines = f.readlines()
@@ -33,7 +33,7 @@ df['AvgLinAttCoeff(cm-1)'] = pd.to_numeric(df['AvgLinAttCoeff(cm-1)'], errors='c
 df = df.dropna(subset=['AvgLinAttCoeff(cm-1)'])
 
 # ==========================================
-# 2. FILTERING & STRICT ISOLATION
+# 2. Select the rows used
 # ==========================================
 df = df[~df['Material'].str.startswith('G4_')].copy()
 
@@ -52,7 +52,7 @@ df_top = df[df['Wt%'].isin([0, 30])].copy()
 df_top = df_top.drop_duplicates(subset=['Energy(keV)', 'BaseMat', 'Wt%'])
 
 # ==========================================
-# 3. VERIFIED PHYSICS CALCULATIONS
+# 3. Derived quantities
 # ==========================================
 df_top['HVL(cm)'] = np.log(2) / df_top['AvgLinAttCoeff(cm-1)']
 df_top['RPE(%)'] = (1 - np.exp(-df_top['AvgLinAttCoeff(cm-1)'] * 1.0)) * 100
@@ -81,16 +81,16 @@ labels = {
     'Bi2O3': '30 Wt% Bismuth Oxide (Bi₂O₃)'
 }
 
-# Adjusted legend builder to pull the legend tightly up to the text
+# Legend placed just below the title
 def add_master_legend(ax_or_fig):
     legend_elements = [Line2D([0], [0], color=colors[m], lw=4, label=labels[m]) for m in materials]
     ax_or_fig.legend(handles=legend_elements, loc='upper center', bbox_to_anchor=(0.5, -0.18), 
                      ncol=3, fontsize=14, frameon=True)
 
 # ==========================================
-# 4. PLOTTING CANVAS 1: MAC vs Energy
+# 4. Figure 1: MAC against energy
 # ==========================================
-print("Generating Canvas 1: MAC vs Energy...")
+print("Figure 1: MAC against energy...")
 fig1, ax1 = plt.subplots(figsize=(12, 8))
 fig1.suptitle('Mass Attenuation Coefficient (MAC) for 30 Wt% Composites', fontsize=22, fontweight='bold', y=0.95)
 
@@ -109,15 +109,15 @@ ax1.get_xaxis().set_major_formatter(plt.ScalarFormatter())
 ax1.grid(True, which='both', linestyle='--', alpha=0.3)
 
 add_master_legend(ax1)
-plt.subplots_adjust(bottom=0.18) # Tightened bottom margin
+plt.subplots_adjust(bottom=0.18) # Bottom margin
 save_path_1 = os.path.join(base_dir, "MAC_vs_Energy.png")
 plt.savefig(save_path_1, dpi=300, bbox_inches='tight')
 plt.close(fig1)
 
 # ==========================================
-# 5. PLOTTING CANVAS 2: HVL vs Energy
+# 5. Figure 2: HVL against energy
 # ==========================================
-print("Generating Canvas 2: HVL vs Energy...")
+print("Figure 2: HVL against energy...")
 fig2, ax2 = plt.subplots(figsize=(12, 8))
 fig2.suptitle('Half-Value Layer (HVL) for 30 Wt% Composites', fontsize=22, fontweight='bold', y=0.95)
 
@@ -127,7 +127,7 @@ for mat in materials:
         ax2.plot(df_m['Energy(keV)'], df_m['HVL(cm)'], marker='s', color=colors[mat], linewidth=3, markersize=9)
 
 ax2.set_xlabel('Energy (keV)', fontsize=16)
-ax2.set_ylabel('HVL (cm)', fontsize=16) # Removed subjective text
+ax2.set_ylabel('HVL (cm)', fontsize=16) # HVL axis label
 ax2.set_xscale('log')
 ax2.set_yscale('log')
 ax2.set_xticks(energies)
@@ -136,15 +136,15 @@ ax2.get_xaxis().set_major_formatter(plt.ScalarFormatter())
 ax2.grid(True, which='both', linestyle='--', alpha=0.3)
 
 add_master_legend(ax2)
-plt.subplots_adjust(bottom=0.18) # Tightened bottom margin
+plt.subplots_adjust(bottom=0.18) # Bottom margin
 save_path_2 = os.path.join(base_dir, "HVL_vs_Energy.png")
 plt.savefig(save_path_2, dpi=300, bbox_inches='tight')
 plt.close(fig2)
 
 # ==========================================
-# 6. PLOTTING CANVAS 3: RPE at 10mm
+# 6. Figure 3: RPE at 10 mm
 # ==========================================
-print("Generating Canvas 3: RPE at 10mm...")
+print("Figure 3: RPE at 10 mm...")
 fig3, ax3 = plt.subplots(figsize=(14, 8))
 fig3.suptitle('Radiation Protection Efficiency (RPE) at 10 mm Thickness', fontsize=22, fontweight='bold', y=0.95)
 
@@ -170,9 +170,9 @@ ax3.grid(axis='y', linestyle='--', alpha=0.5)
 ax3.set_ylim(0, 105) 
 
 add_master_legend(ax3)
-plt.subplots_adjust(bottom=0.18) # Tightened bottom margin
+plt.subplots_adjust(bottom=0.18) # Bottom margin
 save_path_3 = os.path.join(base_dir, "RPE_at_10mm.png")
 plt.savefig(save_path_3, dpi=300, bbox_inches='tight')
 plt.close(fig3)
 
-print("Success! All 3 formatted physics metrics have been saved as separate high-resolution files.")
+print("Done: 3 figures saved.")

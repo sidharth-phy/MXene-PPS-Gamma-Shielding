@@ -37,7 +37,7 @@ RESULTS_FILE   = "Phase2_Master_Dataset.txt"
 # NaI(Tl) empirical resolution: FWHM(E) = NIST_A × √E_keV
 # NIST_A = 2.06 keV^0.5 gives 8.0% FWHM at 662 keV (validated for 3"×3")
 NIST_A  = 2.06   # keV^0.5
-N_SIGMA = 2.0    # integration window half-width in sigma (captures 95.4% of peak)
+N_SIGMA = 2.0    # window half-width in sigma; edges rounded outwards to whole bins, 95.46-96.15% of peak
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 2.  MATERIAL DEFINITIONS

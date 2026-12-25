@@ -1,7 +1,8 @@
 Note added in v2.0.0: these are the scripts of the fifteen-figure arrangement of
 release v1.5.0, moved from `figures/` to `figures/v1.5.0/`. Each script that reads the
-data now sets its repository root one folder further up; nothing else changed, and the
-figures they draw are byte for byte the same as before the move (the PDFs once the
+data now sets its repository root one folder further up, and seven comments in
+`superseded/fig_hvl_rpe.py` and `superseded/fig_summary.py` that described past edits were
+removed or reworded; nothing else changed, and the figures they draw are byte for byte the same as before the move (the PDFs once the
 creation and modification dates are set aside). Where the text below says
 `figures/<script>.py`, read `figures/v1.5.0/<script>.py`, and run `render_all.py` as
 `python3 ../figures/v1.5.0/render_all.py` from a `build/` folder. The figures of the

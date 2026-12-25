@@ -64,7 +64,7 @@ def density(mat):
 def read_table(path):
     """Return (header_cells, [row_cells]) for a pipe-delimited table."""
     head, rows = None, []
-    for raw in open(path):
+    for raw in open(path, encoding="utf-8"):
         if "|" not in raw:
             continue
         cells = [c.strip() for c in raw.split("|")]
@@ -79,7 +79,7 @@ def read_table(path):
 
 def read_nist(path):
     out, current = {}, None
-    for raw in open(path):
+    for raw in open(path, encoding="utf-8"):
         line = raw.strip()
         if not line:
             continue

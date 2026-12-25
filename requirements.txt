@@ -1,9 +1,10 @@
 # Only the analysis and figure scripts need a third-party package.
-# analysis/make_tables.py, nist_comparison.py and the two verify_* scripts use the
-# standard library alone.
+# analysis/make_tables.py, merge_ten_energies.py, nist_comparison.py,
+# elemental_fractions.py and the two verify_* scripts use the standard library alone.
 matplotlib>=3.5
 numpy>=1.21
-# figures/v1.5.0 scripts only
+# analysis/composite_density.py, effective_atomic_number.py and lab_mass_recipe.py,
+# the scripts in analysis/original_april_2026 and the figures/v1.5.0 scripts
 pandas>=1.3
 # figures/v1.5.0/render_all.py flattens the alpha channel and sets each PNG's print resolution
 pillow>=9.0

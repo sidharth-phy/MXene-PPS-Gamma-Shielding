@@ -109,7 +109,7 @@ def load_counts(paths):
     """{(material, energy): {thickness_mm: (I0, I)}}; stops on duplicates."""
     runs = defaultdict(dict)
     for path in paths:
-        for raw in open(path):
+        for raw in open(path, encoding='utf-8'):
             if '|' not in raw:
                 continue
             c = [s.strip() for s in raw.split('|')]
@@ -152,7 +152,7 @@ def load_nist(paths=None):
     out = {}
     for path in (paths or NIST_FILES):
         cur = None
-        for raw in open(path):
+        for raw in open(path, encoding='utf-8'):
             line = raw.strip()
             if not line:
                 continue

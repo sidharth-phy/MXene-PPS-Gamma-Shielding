@@ -2,7 +2,7 @@ import pandas as pd
 import os
 
 # ==========================================
-# 1. UPDATED PATHS (Based on your description)
+# 1. Paths
 # ==========================================
 # Folder containing the 6 baseline files (spec_BASELINE_...)
 baseline_dir = r"C:\Users\user.LAPTOP-E0C2TMGH\OneDrive\Desktop\Result of Project\Phase 2\Simulation Results\spectra"
@@ -21,7 +21,7 @@ def get_max_peak(filepath):
     except: return None
 
 # ==========================================
-# 2. ANALYSIS LOOP
+# 2. Loop over energies
 # ==========================================
 results = []
 
@@ -36,7 +36,7 @@ for energy, code in energies.items():
     i0 = get_max_peak(os.path.join(baseline_dir, qc_fname))
     
     if i0 is None:
-        print(f"⚠️ Skipping {energy} keV: Baseline file {qc_fname} not found in 'Simulation Results\\spectra'.")
+        print(f"[!] Skipping {energy} keV: reference file {qc_fname} not found in 'Simulation Results\\spectra'.")
         continue
 
     # 2. Grab Material results from 'Spectra for Plotting' subfolders
@@ -47,7 +47,7 @@ for energy, code in energies.items():
         fname = f"spec_{mat}{wt}Wt_10mm_{code}keV.csv"
         fpath = os.path.join(energy_folder, fname)
         
-        # Fallback for MXene suffixes like _2[cite: 2]
+        # Fallback for MXene file names that end in _2
         if not os.path.exists(fpath):
             potential_files = [f for f in os.listdir(energy_folder) if f.startswith(f"spec_{mat}") and code in f]
             if potential_files:
@@ -70,13 +70,13 @@ for energy, code in energies.items():
 # ==========================================
 df = pd.DataFrame(results)
 print("\n" + "="*65)
-print("             FINAL VERIFIED SHIELDING REPORT")
+print("             SHIELDING RESULTS")
 print("="*65)
 if not df.empty:
     print(df.to_string(index=False))
-    # Saves to your main project folder
+    # Save in the project folder
     output_path = r"C:\Users\user.LAPTOP-E0C2TMGH\OneDrive\Desktop\Result of Project\Phase 2\Shielding_Master_Report.xlsx"
     df.to_excel(output_path, index=False)
-    print(f"\n✅ SUCCESS: Report saved to {output_path}")
+    print(f"\nSaved to {output_path}")
 else:
-    print("❌ Error: No data was matched. Check file naming patterns.")
+    print("[X] No data matched. Check the file names.")

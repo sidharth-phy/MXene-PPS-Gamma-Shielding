@@ -14,9 +14,11 @@ Every simulation result in the body of a table is a placeholder. The script read
 the deposited datasets, computes each placeholder and writes the filled table.
 Everything else is kept as written in the template: column heads, the configuration
 rows and run counts of Table 1, the literature values in Table 5, the prose cells of
-Tables S1 and S14, and the captions. Some captions quote numbers taken from the
-results (for example the ranges in the caption of Table S12); those are text in the
-template and are not recomputed. The list of placeholder
+Tables S6 and S19, and the captions. Some captions quote numbers taken from the
+results (for example the ranges in the caption of Table S17); those are text in the
+template and are not recomputed. The file names in tables/supplementary carry the
+Supplementary Material table numbers (S06 to S19); Tables S1 to S5 and S20 hold
+material inputs and script names, not simulation results, and are not in tables/. The list of placeholder
 functions is in FUNCTIONS below, each with the formula it applies.
 
 Rules used throughout, as stated in the manuscript:
@@ -33,6 +35,9 @@ Rules used throughout, as stated in the manuscript:
   HVL = 10 ln2/mu, TVL = 10 ln10/mu, MFP = 10/mu (mm); T10 = 100 exp(-mu) and
   RPE = 100 - T10 for a 1 cm slab; Pb equivalent = 10 mu/mu(G4_Pb) (mm);
   rho_c HVL = rho ln2/mu (g cm-2).
+  window    the +-2 sigma photopeak window as summed by run_phase2.py, bins int(E-2s)
+            to int(E+2s), bin i holding pulse heights from i to i+1 keV; its share of
+            the Gaussian area is Phi((hi+1-E)/s) - Phi((lo-E)/s).
 
 Only the Python standard library is needed.
 """
@@ -254,6 +259,18 @@ def fwhm(e):
     return 2.06 * math.sqrt(float(e))
 
 
+def window_share(e):
+    """Percentage of the Gaussian photopeak inside the summed bins at energy e."""
+    s = fwhm(e) / 2.355
+    lo, hi = int(e - 2 * s), int(e + 2 * s)
+    phi = lambda z: 0.5 * (1.0 + math.erf(z / math.sqrt(2.0)))
+    return 100.0 * (phi((hi + 1 - e) / s) - phi((lo - e) / s))
+
+
+def pick(which, values):
+    return min(values) if which == 'min' else max(values)
+
+
 def sens_mu(rf, e='59.5'):
     """Phase 1 mu of 30 wt % Ti3C2O2/PPS if the MXene density were rf: the mass
     coefficient is kept and the composite density recomputed."""
@@ -305,11 +322,22 @@ FUNCTIONS = {
     'bins': lambda e: '%d to %d' % (int(float(e) - 2 * fwhm(e) / 2.355), int(float(e) + 2 * fwhm(e) / 2.355)),
     'i0': lambda e: '{:,}'.format(i0_of(e)),
     'i0share': lambda e: '%.2f' % (100.0 * i0_of(e) / 1e7),
-    # sensitivity to the MXene density (Table S14)
+    # sensitivity to the MXene density (Table S19)
     's14enh': lambda rf: '%.1f' % (100 * (sens_mu(rf) - MU1[('PPS_0Wt', 59.5)]) / MU1[('PPS_0Wt', 59.5)]),
     's14hvl': lambda rf: '%.2f' % (10 * math.log(2) / sens_mu(rf)),
     's14ratio': lambda rf: '%.2f' % (MU1[('Pb_30Wt', 59.5)] / sens_mu(rf)),
     's14t1332': lambda rf: '%.1f' % (100 * math.exp(-sens_mu(rf, '1332'))),
+    # how far the MXene composite falls below a control at filler density rf, Phase 1,
+    # percent of the control coefficient, over the energies from e0 up
+    's14below': lambda ctrl, rf, e0, which: '%.2f' % pick(which, [
+        100 * (MU1[(ctrl, e)] - sens_mu(rf, str(e))) / MU1[(ctrl, e)]
+        for e in ENERGIES if e >= E(e0)]),
+    # thickness of the MXene composite at density rf that matches the given composite,
+    # as a multiple of that composite's thickness, Phase 1, energies from e0 up
+    's14thick': lambda m, rf, e0, which: '%.3f' % pick(which, [
+        MU1[(m, e)] / sens_mu(rf, str(e)) for e in ENERGIES if e >= E(e0)]),
+    # share of the photopeak inside the summed window, over all ten energies
+    'wshare': lambda which: '%.2f' % pick(which, [window_share(e) for e in ENERGIES]),
 }
 
 PLACEHOLDER = re.compile(r'@@([^@]+)@@')

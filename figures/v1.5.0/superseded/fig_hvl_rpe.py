@@ -98,7 +98,7 @@ labels = {
     'Bi2O3': '30 Wt% Bismuth Oxide (Bi₂O₃)'
 }
 
-# Adjusted legend builder to pull the legend tightly up to the text
+# Shared legend, placed just below the axes
 def add_master_legend(ax_or_fig):
     legend_elements = [Line2D([0], [0], color=colors[m], lw=4, label=labels[m]) for m in materials]
     ax_or_fig.legend(handles=legend_elements, loc='upper center', bbox_to_anchor=(0.5, -0.18), 
@@ -125,7 +125,7 @@ ax1.set_xticklabels(energies, rotation=45, ha='right', fontsize=13)
 ax1.grid(True, which='both', linestyle='--', alpha=0.3)
 
 add_master_legend(ax1)
-plt.subplots_adjust(bottom=0.18) # Tightened bottom margin
+plt.subplots_adjust(bottom=0.18)
 save_path_1 = os.path.join(base_dir, "MAC_vs_Energy.png")
 plt.savefig(save_path_1, dpi=300, bbox_inches='tight')
 plt.close(fig1)
@@ -143,7 +143,7 @@ for mat in materials:
         ax2.plot(df_m['Energy(keV)'], df_m['HVL(cm)'], marker='s', color=colors[mat], linewidth=3, markersize=9)
 
 ax2.set_xlabel('Energy (keV)', fontsize=16)
-ax2.set_ylabel('HVL (cm)', fontsize=16) # Removed subjective text
+ax2.set_ylabel('HVL (cm)', fontsize=16)
 ax2.set_xscale('log')
 ax2.set_yscale('log')
 ax2.set_xticks(energies)
@@ -151,7 +151,7 @@ ax2.set_xticklabels(energies, rotation=45, ha='right', fontsize=13)
 ax2.grid(True, which='both', linestyle='--', alpha=0.3)
 
 add_master_legend(ax2)
-plt.subplots_adjust(bottom=0.18) # Tightened bottom margin
+plt.subplots_adjust(bottom=0.18)
 save_path_2 = os.path.join(base_dir, "HVL_vs_Energy.png")
 plt.savefig(save_path_2, dpi=300, bbox_inches='tight')
 plt.close(fig2)
@@ -185,7 +185,7 @@ ax3.grid(axis='y', linestyle='--', alpha=0.5)
 ax3.set_ylim(0, 105) 
 
 add_master_legend(ax3)
-plt.subplots_adjust(bottom=0.18) # Tightened bottom margin
+plt.subplots_adjust(bottom=0.18)
 save_path_3 = os.path.join(base_dir, "RPE_at_10mm.png")
 plt.savefig(save_path_3, dpi=300, bbox_inches='tight')
 plt.close(fig3)

@@ -11,7 +11,7 @@ elements = {
 }
 
 # ==========================================
-# 2. BASE MATERIAL COMPOSITIONS 
+# 2. Compositions
 # ==========================================
 # Pure PPS (C6H4S) Mass Fractions
 mol_pps = 6*elements['C'][1] + 4*elements['H'][1] + 1*elements['S'][1]
@@ -44,7 +44,7 @@ fillers = {
 wt_percents = [0, 5, 10, 15, 20, 25, 30]
 
 # ==========================================
-# 3. CORE CALCULATION FUNCTIONS
+# 3. Functions
 # ==========================================
 def get_composite_fractions(filler_name, wt_percent):
     """Calculates elemental mass fractions (w_i) for a given composite."""
@@ -88,7 +88,7 @@ def calculate_ai_zeff(comp_frac, m=2.94):
     return a_i_dict, Z_eff
 
 # ==========================================
-# 4. GENERATE AND DISPLAY RESULTS
+# 4. Results
 # ==========================================
 for filler in fillers.keys():
     print(f"=== {filler} / PPS Composites ===")
@@ -101,7 +101,7 @@ for filler in fillers.keys():
         # Step B: Get a_i and Z_eff
         a_i_dict, z_eff = calculate_ai_zeff(comp_frac)
         
-        # Format the a_i dictionary into a clean string for the table
+        # a_i values as one string for the table
         ai_str = " | ".join([f"{el}: {val:.4f}" for el, val in a_i_dict.items()])
         
         results.append({
@@ -110,7 +110,7 @@ for filler in fillers.keys():
             'Fractional Electron Content (a_i)': ai_str
         })
         
-    # Print as a clean Pandas DataFrame
+    # Print as a table
     df = pd.DataFrame(results)
     print(df.to_string(index=False))
     print("\n" + "="*90 + "\n")
