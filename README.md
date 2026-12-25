@@ -423,8 +423,9 @@ If you use this code or these datasets, please cite the associated manuscript. S
 
 Every release is archived on Zenodo. The concept DOI
 [10.5281/zenodo.23406292](https://doi.org/10.5281/zenodo.23406292) always resolves to the
-latest version. Release v1.5.0, the six-energy deposit, is
-[10.5281/zenodo.24348894](https://doi.org/10.5281/zenodo.24348894).
+latest version. Release v2.0.0, the ten-energy deposit described in the manuscript, is
+[10.5281/zenodo.25625740](https://doi.org/10.5281/zenodo.25625740), and release v1.5.0, the
+six-energy deposit, is [10.5281/zenodo.24348894](https://doi.org/10.5281/zenodo.24348894).
 
 ## Licence
 
