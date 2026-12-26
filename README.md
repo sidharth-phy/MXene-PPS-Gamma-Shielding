@@ -229,10 +229,10 @@ Material give its bounds and the results at each.
 The elemental mass fractions in the two applications were entered independently and agree
 to four decimals, with a difference of one unit in the fourth decimal for nine of the
 thirty composites, which comes from rounding. Thirteen of the 33 sets in Phase 1 and six
-of the 31 in Phase 2 sum to 0.9999 or 1.0001, which Geant4 renormalises and reports as a
-warning. The induced difference in attenuation is of order one part in ten thousand. The
-fractions are left as they were run, so that the deposited material definitions are the
-ones that produced the deposited data.
+of the 31 in Phase 2 sum to 0.9999 or 1.0001, which Geant4 renormalises without a
+warning. The induced difference in attenuation is less than 0.06 %. The fractions are left
+as they were run, so that the deposited material definitions are the ones that produced the
+deposited data.
 
 ### figures
 
@@ -250,19 +250,24 @@ per-energy series figures and the spectra figure, as PNG):
 | `supp_figures.py` | Fig. S1 (sections of the Phase 2 geometry), the per-energy series figures and the transmitted spectra |
 | `tenE_data.py` | reads the datasets and computes the coefficients; `tenE_style.py` sets the type sizes; `tenE_check.py` is the layout check every figure prints |
 
+The figure numbers in this file are those of release v2.0.1. In the submitted
+article, figures 1, 3 and 8 here are Figs S13, S14 and S15 of the Supplementary Material,
+and figures 2 and 4 to 7 here are Figs 1 to 5 of the manuscript.
+
 A line starting `PROBLEM` in the output means that figure must not be used. The scripts
 need numpy and matplotlib. Drawn with Python 3.13, matplotlib 3.11.2, numpy 2.5.3 and
-fonttools 4.67.0 on Linux, the PDFs of Figs 2 to 8 come out byte for byte the same as the
+fonttools 4.67.0 on Linux, the PDFs of Figs 2 to 8 came out byte for byte the same as the
 submitted ones; matplotlib embeds the fonts with fonttools, and another fonttools version
-can change the bytes of every PDF. Fig. 1 and the PNG files can still differ slightly, by
-a pixel or two in size or in where text falls, since the placing of text on the pixel grid
-can differ between builds of matplotlib; the plotted values do not depend on the machine.
+or zlib build can change the bytes of every PDF, but not what it draws. Fig. 1 and the PNG
+files can still differ slightly, by a pixel or two in size or in where text falls, since the
+placing of text on the pixel grid can differ between builds of matplotlib; the plotted
+values do not depend on the machine.
 
-`published/` holds the figure files exactly as they appear in the manuscript (`fig1.pdf` to
-`fig8.pdf`) and the Supplementary Material (Figs S1 to S12, as PNG), so that they can be
-viewed without running anything. Its README gives the figure number, the script and the
-md5 of each file. On the machine that drew them, the scripts reproduce them byte for byte,
-except `sections.png`, which they reproduce pixel for pixel.
+`published/` holds the figure files exactly as they appear in the manuscript and the
+Supplementary Material (`fig1.pdf` to `fig8.pdf`, numbered as above, and Figs S1 to S12, as
+PNG), so that they can be viewed without running anything. Its README gives the figure
+number, the script and the md5 of each file. On the machine that drew them, the scripts
+reproduce them byte for byte, except `sections.png`, which they reproduce pixel for pixel.
 
 `v1.5.0/` holds the scripts of the earlier fifteen-figure arrangement, moved here from
 `figures/` so that release v1.5.0 can still be reproduced from this tree. The only code
@@ -473,9 +478,9 @@ task-based multithreaded run manager. The code deposited here passes
 `G4RunManagerType::SerialOnly`, and the four added energies were run with it. Rerunning an
 original case with the original build reproduced its count digit for digit, both by
 default and with two threads forced, so the counts do not depend on the thread count. The
-deposited serial build reproduces the original coefficients within the counting
-uncertainty but not digit for digit, shifting five test cases at 59.5 keV by 0.30 % or
-less.
+deposited serial build does not reproduce the original counts digit for digit. It shifts
+the coefficients of five test cases at 59.5 keV by 0.30 % or less, which is 0.2 to 2.4
+binomial standard deviations.
 
 No random number seed is set anywhere in this code, so the default random engine and seeds
 of Geant4 11.3.2 are used. At the six original energies every event was seeded from a
@@ -483,7 +488,7 @@ master generator with the same starting state, so every run at an energy replays
 photon sequence and the five thickness counts of a series are nested, not independent
 samples. Each serial run at the added energies starts the default engine from the same
 state, so the thickness runs drift apart almost at once and are close to independent,
-although runs of similar formulations at one thickness stay largely in step.
+although Phase 1 runs of similar formulations at one thickness stay partly in step.
 
 ## How the coefficients were extracted
 

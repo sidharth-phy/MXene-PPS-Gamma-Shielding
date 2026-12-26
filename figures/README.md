@@ -10,6 +10,10 @@ Figs 3 to 8) and `figures_out/Supplementary document figures/` (Fig. S1, the ten
 per-energy series figures and the spectra figure, as PNG). Each group runs in its own
 Python process. A line starting `PROBLEM` in the output means that figure must not be used.
 
+The figure numbers in this file are those of release v2.0.1. In the submitted
+article, figures 1, 3 and 8 here are Figs S13, S14 and S15 of the Supplementary Material,
+and figures 2 and 4 to 7 here are Figs 1 to 5 of the manuscript.
+
 | Script | Draws |
 |---|---|
 | `fig1_fig2_schematics.py` | Fig. 1, Ti3C2O2 structure, and Fig. 2, Phase 1 and Phase 2 geometry, from the v1.5.0 scripts `fig1.py`, `fig2.py` and `fig3.py` with three label positions moved (listed at the head of the script; it stops if any edit does not find its text) |
@@ -25,12 +29,12 @@ Python process. A line starting `PROBLEM` in the output means that figure must n
 | `tenE_style.py`, `tenE_check.py` | type sizes, and the layout check each figure prints |
 
 The scripts need numpy and matplotlib. Drawn with Python 3.13, matplotlib 3.11.2, numpy
-2.5.3 and fonttools 4.67.0 on Linux, the PDFs of Figs 2 to 8 come out byte for byte the
+2.5.3 and fonttools 4.67.0 on Linux, the PDFs of Figs 2 to 8 came out byte for byte the
 same as the submitted ones; matplotlib embeds the fonts with fonttools, and another
-fonttools version can change the bytes of every PDF. Fig. 1 and the PNG files can still
-differ slightly, by a pixel or two in size or in where text falls, since the placing of
-text on the pixel grid can differ between builds of matplotlib; the plotted values do not
-depend on the machine.
+fonttools version or zlib build can change the bytes of every PDF, but not what it draws.
+Fig. 1 and the PNG files can still differ slightly, by a pixel or two in size or in where
+text falls, since the placing of text on the pixel grid can differ between builds of
+matplotlib; the plotted values do not depend on the machine.
 
 `fig8_litcomp.py` prints a self-check of the eight Phase 1 values in Table 5, for pure PPS
 and 30 wt % Ti3C2O2/PPS at four energies. One reference value in that check, pure PPS at

@@ -13,6 +13,10 @@ plain RGB without them, so the colours of every pixel agree but the bytes do not
 scripts write the manuscript figures under the names given in the "Written as" column.
 Elsewhere the result depends on the package versions; see `figures/README.md`.
 
+The figure numbers in this file are those of release v2.0.1. In the submitted
+article, figures 1, 3 and 8 here are Figs S13, S14 and S15 of the Supplementary Material,
+and figures 2 and 4 to 7 here are Figs 1 to 5 of the manuscript.
+
 ## Manuscript
 
 | File | Figure | Drawn by | Written as | md5 |
