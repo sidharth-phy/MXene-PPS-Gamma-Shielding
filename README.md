@@ -147,8 +147,8 @@ check made in this work. The manuscript treats it as an assumed resolution, wide
 real 3" x 3" detectors at 59.5 keV and slightly wider at 662 keV (Section S5.4 of the
 Supplementary Material); the 8.0 % FWHM at 662 keV in those comments and in Table S8 is
 2.06 sqrt(662)/662. The comment in `shielding.cc` that the Livermore data are validated
-down to 250 eV is out of date; the manuscript gives 100 eV, the lowest energy of the
-G4EMLOW tables. The 95.4 % in the window comment of `run_phase2_added_energies.py` is the
+down to 250 eV is out of date; the manuscript gives 100 eV, the lower limit set in
+G4EmLivermorePhysics. The 95.4 % in the window comment of `run_phase2_added_energies.py` is the
 +/- 2 sigma fraction of a Gaussian, 95.45 %, rounded down; the window actually summed
 holds 95.46 to 96.15 %, as stated below. The window comment of `run_phase2.py` was brought
 up to date in release v2.0.0; nothing else in that driver has changed since v1.5.0. In
