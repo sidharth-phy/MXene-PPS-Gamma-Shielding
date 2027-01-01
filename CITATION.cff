@@ -13,6 +13,7 @@ authors:
     given-names: Sidharth
     affiliation: Department of Physics, Sardar Vallabhbhai National Institute of Technology, Surat, India
     orcid: https://orcid.org/0009-0005-4488-4199
+doi: 10.5281/zenodo.25857148
 version: 2.0.2
 date-released: 2027-01-01
 identifiers:
@@ -28,6 +29,9 @@ identifiers:
   - type: doi
     value: 10.5281/zenodo.25637447
     description: DOI of release v2.0.1
+  - type: doi
+    value: 10.5281/zenodo.25857148
+    description: DOI of release v2.0.2
 repository-code: https://github.com/sidharth-phy/MXene-PPS-Gamma-Shielding
 url: https://github.com/sidharth-phy/MXene-PPS-Gamma-Shielding
 license: MIT

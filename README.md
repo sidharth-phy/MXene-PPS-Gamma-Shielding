@@ -516,12 +516,13 @@ Phase 2, I0 is the photopeak integral from an air-disc reference run at the same
 
 ## Citation
 
-If you use this code or these datasets, please cite release v2.0.2 by its Zenodo DOI, and
-the associated manuscript once it is published. `CITATION.cff` gives the citation details.
+If you use this code or these datasets, please cite release v2.0.2 by its DOI below, and the
+associated manuscript once it is published. `CITATION.cff` gives the citation details.
 
 Every release is archived on Zenodo. The concept DOI
 [10.5281/zenodo.23406292](https://doi.org/10.5281/zenodo.23406292) always resolves to the
-latest version. Release v2.0.2 is the ten-energy deposit described in the manuscript.
+latest version. Release v2.0.2, the ten-energy deposit described in the manuscript, is
+[10.5281/zenodo.25857148](https://doi.org/10.5281/zenodo.25857148).
 Releases v2.0.1, [10.5281/zenodo.25637447](https://doi.org/10.5281/zenodo.25637447), and
 v2.0.0 hold the same data, simulation code and computed values, before corrections to
 captions, notes and one figure legend; v2.0.0 is
