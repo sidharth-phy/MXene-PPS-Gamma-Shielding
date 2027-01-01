@@ -236,35 +236,39 @@ deposited data.
 
 ### figures
 
-`render_all_final.py` draws every figure of the manuscript (Figs 1 to 8, as PDF, with a
-PNG preview of Figs 3 to 8) and of the Supplementary Material (Fig. S1, the ten
-per-energy series figures and the spectra figure, as PNG):
+`render_all_final.py` draws every figure of the manuscript (Figs 1 to 5) and of the
+Supplementary Material (Figs S1 to S15). Figs 1 to 5 and S13 to S15 are written as PDF, all
+but Figs 1 and S13 with a PNG preview, and Figs S1 to S12 as PNG:
 
     python3 figures/render_all_final.py figures_out
 
 | Script | Draws |
 |---|---|
-| `fig1_fig2_schematics.py` | Fig. 1, Ti3C2O2 structure; Fig. 2, Phase 1 and Phase 2 geometry (from the v1.5.0 schematic scripts, with three label positions moved; the edits are listed at the head of the script) |
+| `fig1_fig2_schematics.py` | Fig. S13, Ti3C2O2 structure; Fig. 1, Phase 1 and Phase 2 geometry (from the v1.5.0 schematic scripts, with three label positions moved; the edits are listed at the head of the script) |
 | `render_ten_energy_figures.py` | runs `fig3_series.py` to `fig8_litcomp.py` |
-| `fig3_series.py` to `fig8_litcomp.py` | Figs 3 to 8 |
-| `supp_figures.py` | Fig. S1 (sections of the Phase 2 geometry), the per-energy series figures and the transmitted spectra |
+| `fig3_series.py` | Fig. S14 |
+| `fig4_replica.py` to `fig7_zeff.py` | Figs 2 to 5 |
+| `fig8_litcomp.py` | Fig. S15 |
+| `supp_figures.py` | Fig. S1 (sections of the Phase 2 geometry), Figs S2 to S11 (the per-energy series) and Fig. S12 (the transmitted spectra) |
 | `tenE_data.py` | reads the datasets and computes the coefficients; `tenE_style.py` sets the type sizes; `tenE_check.py` is the layout check every figure prints |
 
-The figure numbers in this file are those of release v2.0.1. In the submitted
-article, figures 1, 3 and 8 here are Figs S13, S14 and S15 of the Supplementary Material,
-and figures 2 and 4 to 7 here are Figs 1 to 5 of the manuscript.
+Figure numbers in this file are those of the manuscript and its Supplementary Material. The
+file and script names were given before the figures were renumbered, so the number in a name
+is not the figure number: `fig2` and `fig4` to `fig7` are Figs 1 to 5, and `fig1`, `fig3`
+and `fig8` are Figs S13, S14 and S15. The comments inside the scripts also keep the earlier
+numbers.
 
 A line starting `PROBLEM` in the output means that figure must not be used. The scripts
 need numpy and matplotlib. Drawn with Python 3.13, matplotlib 3.11.2, numpy 2.5.3 and
-fonttools 4.67.0 on Linux, the PDFs of Figs 2 to 8 came out byte for byte the same as the
+fonttools 4.67.0 on Linux, `fig2.pdf` to `fig8.pdf` came out byte for byte the same as the
 submitted ones; matplotlib embeds the fonts with fonttools, and another fonttools version
-or zlib build can change the bytes of every PDF, but not what it draws. Fig. 1 and the PNG
+or zlib build can change the bytes of every PDF, but not what it draws. `fig1.pdf` and the PNG
 files can still differ slightly, by a pixel or two in size or in where text falls, since the
 placing of text on the pixel grid can differ between builds of matplotlib; the plotted
 values do not depend on the machine.
 
 `published/` holds the figure files exactly as they appear in the manuscript and the
-Supplementary Material (`fig1.pdf` to `fig8.pdf`, numbered as above, and Figs S1 to S12, as
+Supplementary Material (`fig1.pdf` to `fig8.pdf`, named as above, and Figs S1 to S12, as
 PNG), so that they can be viewed without running anything. Its README gives the figure
 number, the script and the md5 of each file. On the machine that drew them, the scripts
 reproduce them byte for byte, except `sections.png`, which they reproduce pixel for pixel.
@@ -343,7 +347,8 @@ the datasets, the coefficient file and the spectra in `data/phase1_added/`,
 runs were made, so "the release cited in the manuscript" in
 `data/phase1_added/provenance.txt` means v1.5.0, the release cited at that time, and
 "measured for pure G4_Pb" there means the deviation found in the simulated G4_Pb
-calibration runs.
+calibration runs. The remark there that G4_W at 59.5 keV has no counts holds for the slabs
+of 4 mm and more; the 2 mm slab passed 8 photons.
 
 `phase2/spectra/` holds all 996 six-energy spectrum CSVs (990 production runs and six
 air-disc reference runs) and `phase2_added/spectra/` all 664 added-energy ones (660 and
@@ -487,8 +492,9 @@ of Geant4 11.3.2 are used. At the six original energies every event was seeded f
 master generator with the same starting state, so every run at an energy replays one
 photon sequence and the five thickness counts of a series are nested, not independent
 samples. Each serial run at the added energies starts the default engine from the same
-state, so the thickness runs drift apart almost at once and are close to independent,
-although Phase 1 runs of similar formulations at one thickness stay partly in step.
+state but is not reseeded at each event, so the thickness runs drift apart almost at once
+and are close to independent, although Phase 1 runs of similar formulations at one
+thickness stay partly in step.
 
 ## How the coefficients were extracted
 
@@ -510,14 +516,15 @@ Phase 2, I0 is the photopeak integral from an air-disc reference run at the same
 
 ## Citation
 
-If you use this code or these datasets, please cite release v2.0.1 by its DOI below, and
+If you use this code or these datasets, please cite release v2.0.2 by its Zenodo DOI, and
 the associated manuscript once it is published. `CITATION.cff` gives the citation details.
 
 Every release is archived on Zenodo. The concept DOI
 [10.5281/zenodo.23406292](https://doi.org/10.5281/zenodo.23406292) always resolves to the
-latest version. Release v2.0.1, the ten-energy deposit described in the manuscript, is
-[10.5281/zenodo.25637447](https://doi.org/10.5281/zenodo.25637447). Release v2.0.0, the
-same deposit before the corrections listed in the Zenodo record of v2.0.1, is
+latest version. Release v2.0.2 is the ten-energy deposit described in the manuscript.
+Releases v2.0.1, [10.5281/zenodo.25637447](https://doi.org/10.5281/zenodo.25637447), and
+v2.0.0 hold the same data, simulation code and computed values, before corrections to
+captions, notes and one figure legend; v2.0.0 is
 [10.5281/zenodo.25625740](https://doi.org/10.5281/zenodo.25625740), and release v1.5.0,
 the six-energy deposit, is
 [10.5281/zenodo.24348894](https://doi.org/10.5281/zenodo.24348894).

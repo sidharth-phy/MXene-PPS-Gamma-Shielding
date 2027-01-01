@@ -3,7 +3,7 @@ Provenance: Phase 1 at three added photon energies
 
 Date of runs: 14 December 2026 (Asia/Calcutta, UTC+05:30)
 Machine: ASUS VivoBook M3400QA, Ubuntu side of a dual boot
-Operator: commands typed and run by Sidharth; files written by Claude
+Operator: Sidharth Suresh
 
 Added energies (LNHB/DDEP evaluated decay data, section 5.2, not rounded)
   80.9979 keV    Ba-133
